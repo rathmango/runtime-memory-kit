@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtime-memory-kit.dev/schemas/runtime-memory.config.schema.json",
+  "type": "object",
+  "required": ["version", "paths", "discover"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "paths": {
+      "type": "object",
+      "required": [
+        "flow_overview",
+        "runtime_root",
+        "feature_registry",
+        "update_map",
+        "verification_registry",
+        "surface_inventory",
+        "discovery_inventory"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "discover": {
+      "type": "object",
+      "required": ["scan_roots"],
+      "properties": {
+        "scan_roots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "ignore": {
+          "type": "object"
+        }
+      }
+    },
+    "verify": {
+      "type": "object"
+    }
+  }
+}

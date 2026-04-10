@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-04-10T21:13:04",
+  "mode": "full",
+  "source_meta": {
+    "mode": "manual_seed",
+    "generated_at": "2026-04-10T00:00:00"
+  },
+  "summary": {
+    "scanned_surfaces": 6,
+    "covered_surfaces": 6,
+    "uncovered_surfaces": 0
+  },
+  "surfaces": [
+    {
+      "path": "src/pages/Checkout.tsx",
+      "surface_type": "page",
+      "matched_features": [
+        "purchase_checkout"
+      ]
+    },
+    {
+      "path": "src/pages/Login.tsx",
+      "surface_type": "page",
+      "matched_features": [
+        "auth_entry"
+      ]
+    },
+    {
+      "path": "src/pages/PaymentSuccess.tsx",
+      "surface_type": "page",
+      "matched_features": [
+        "purchase_checkout"
+      ]
+    },
+    {
+      "path": "src/components/admin/AdminDashboard.tsx",
+      "surface_type": "admin_component",
+      "matched_features": [
+        "admin_dashboard_shell"
+      ]
+    },
+    {
+      "path": "supabase/functions/create-checkout-session/",
+      "surface_type": "edge_function",
+      "matched_features": [
+        "purchase_checkout"
+      ]
+    },
+    {
+      "path": "supabase/functions/payment-webhook/",
+      "surface_type": "edge_function",
+      "matched_features": [
+        "payment_webhook"
+      ]
+    }
+  ],
+  "uncovered": []
+}

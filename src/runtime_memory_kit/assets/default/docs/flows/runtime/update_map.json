@@ -1,0 +1,10 @@
+{
+  "always_required_docs": [
+    "docs/flows/flow_overview.md",
+    "docs/flows/runtime/current_runtime.md",
+    "docs/flows/runtime/verification_registry.json"
+  ],
+  "episode_dir": "docs/flows/runtime/episodes/",
+  "rules": []
+}
+

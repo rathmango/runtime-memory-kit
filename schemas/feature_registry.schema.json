@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtime-memory-kit.dev/schemas/feature_registry.schema.json",
+  "type": "object",
+  "required": ["features"],
+  "properties": {
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "discovery"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "update_map_rule_id": { "type": "string" },
+          "discovery": { "type": "object" },
+          "scaffold": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}
+

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtime-memory-kit.dev/schemas/update_map.schema.json",
+  "type": "object",
+  "required": ["always_required_docs", "rules"],
+  "properties": {
+    "always_required_docs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "episode_dir": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "required_docs"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "exact_paths": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "path_prefixes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "path_keywords": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "glob_patterns": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "required_docs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "require_episode": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
+

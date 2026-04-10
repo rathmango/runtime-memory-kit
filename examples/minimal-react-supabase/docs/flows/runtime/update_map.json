@@ -1,0 +1,60 @@
+{
+  "always_required_docs": [
+    "docs/flows/flow_overview.md",
+    "docs/flows/runtime/current_runtime.md",
+    "docs/flows/runtime/verification_registry.json"
+  ],
+  "episode_dir": "docs/flows/runtime/episodes/",
+  "rules": [
+    {
+      "id": "purchase_checkout",
+      "description": "체크아웃 진입과 success 화면",
+      "exact_paths": [
+        "src/pages/Checkout.tsx",
+        "src/pages/PaymentSuccess.tsx"
+      ],
+      "path_prefixes": [
+        "supabase/functions/create-checkout-session/"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/purchase_checkout.md",
+        "docs/flows/runtime/entities/functions/create-checkout-session.md"
+      ],
+      "require_episode": false
+    },
+    {
+      "id": "payment_webhook",
+      "description": "결제 webhook 수신 경로",
+      "path_prefixes": [
+        "supabase/functions/payment-webhook/"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/payment_webhook.md",
+        "docs/flows/runtime/entities/functions/payment-webhook.md"
+      ],
+      "require_episode": false
+    },
+    {
+      "id": "auth_entry",
+      "description": "로그인 진입 화면",
+      "exact_paths": [
+        "src/pages/Login.tsx"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/auth_entry.md"
+      ],
+      "require_episode": false
+    },
+    {
+      "id": "admin_dashboard_shell",
+      "description": "어드민 대시보드 shell",
+      "exact_paths": [
+        "src/components/admin/AdminDashboard.tsx"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/admin_dashboard_shell.md"
+      ],
+      "require_episode": false
+    }
+  ]
+}

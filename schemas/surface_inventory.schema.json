@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtime-memory-kit.dev/schemas/surface_inventory.schema.json",
+  "type": "object",
+  "required": ["surfaces"],
+  "properties": {
+    "source": {
+      "type": "object"
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": { "type": "string" },
+          "surface_type": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "include_in_runtime_memory": { "type": "boolean" },
+          "runtime_role": { "type": "string" },
+          "park_status": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+

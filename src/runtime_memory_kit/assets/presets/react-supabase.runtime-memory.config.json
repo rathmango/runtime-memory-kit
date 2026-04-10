@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "paths": {
+    "flow_overview": "docs/flows/flow_overview.md",
+    "runtime_root": "docs/flows/runtime",
+    "feature_registry": "docs/flows/runtime/feature_registry.json",
+    "update_map": "docs/flows/runtime/update_map.json",
+    "verification_registry": "docs/flows/runtime/verification_registry.json",
+    "surface_inventory": "docs/flows/runtime/surface_inventory.json",
+    "discovery_inventory": "docs/flows/runtime/discovery_inventory.json"
+  },
+  "discover": {
+    "scan_roots": {
+      "pages": {
+        "kind": "filesystem",
+        "path": "src/pages",
+        "glob": "**/*.tsx",
+        "surface_type": "page"
+      },
+      "admin_components": {
+        "kind": "filesystem",
+        "path": "src/components/admin",
+        "glob": "**/*.tsx",
+        "surface_type": "admin_component"
+      },
+      "surface_inventory": {
+        "kind": "inventory_json",
+        "path": "docs/flows/runtime/surface_inventory.json",
+        "surface_type": "inventory_surface"
+      }
+    },
+    "ignore": {
+      "path_prefixes": [
+        "docs/",
+        "public/"
+      ],
+      "glob_patterns": [
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ]
+    }
+  },
+  "verify": {
+    "exclude_prefixes": [
+      "docs/flows/runtime/episodes/"
+    ]
+  }
+}

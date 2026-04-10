@@ -1,0 +1,106 @@
+{
+  "features": [
+    {
+      "id": "purchase_checkout",
+      "description": "체크아웃 진입과 success 화면",
+      "discovery": {
+        "exact_paths": [
+          "src/pages/Checkout.tsx",
+          "src/pages/PaymentSuccess.tsx",
+          "supabase/functions/create-checkout-session/"
+        ],
+        "path_keywords": [
+          "checkout"
+        ]
+      },
+      "scaffold": [
+        {
+          "path": "docs/flows/runtime/flows/purchase_checkout.md",
+          "kind": "flow",
+          "verification_sources": [
+            "docs/flows/flow_overview.md"
+          ]
+        },
+        {
+          "path": "docs/flows/runtime/entities/functions/create-checkout-session.md",
+          "kind": "entity",
+          "entity_type": "function",
+          "verification_sources": [
+            "docs/flows/runtime/flows/purchase_checkout.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payment_webhook",
+      "description": "결제 webhook 수신 경로",
+      "discovery": {
+        "exact_paths": [
+          "supabase/functions/payment-webhook/"
+        ],
+        "path_keywords": [
+          "webhook"
+        ]
+      },
+      "scaffold": [
+        {
+          "path": "docs/flows/runtime/flows/payment_webhook.md",
+          "kind": "flow",
+          "verification_sources": [
+            "docs/flows/flow_overview.md"
+          ]
+        },
+        {
+          "path": "docs/flows/runtime/entities/functions/payment-webhook.md",
+          "kind": "entity",
+          "entity_type": "function",
+          "verification_sources": [
+            "docs/flows/runtime/flows/payment_webhook.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auth_entry",
+      "description": "로그인 진입 화면",
+      "discovery": {
+        "exact_paths": [
+          "src/pages/Login.tsx"
+        ],
+        "path_keywords": [
+          "login"
+        ]
+      },
+      "scaffold": [
+        {
+          "path": "docs/flows/runtime/flows/auth_entry.md",
+          "kind": "flow",
+          "verification_sources": [
+            "docs/flows/flow_overview.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin_dashboard_shell",
+      "description": "어드민 대시보드 shell",
+      "discovery": {
+        "exact_paths": [
+          "src/components/admin/AdminDashboard.tsx"
+        ],
+        "path_keywords": [
+          "admin"
+        ]
+      },
+      "scaffold": [
+        {
+          "path": "docs/flows/runtime/flows/admin_dashboard_shell.md",
+          "kind": "flow",
+          "verification_sources": [
+            "docs/flows/flow_overview.md"
+          ]
+        }
+      ]
+    }
+  ]
+}

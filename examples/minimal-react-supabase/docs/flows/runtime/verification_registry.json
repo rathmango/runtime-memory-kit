@@ -1,0 +1,121 @@
+{
+  "defaults": {
+    "stale_after_days": {
+      "root_map": 30,
+      "index": 30,
+      "current_runtime": 14,
+      "flow": 14,
+      "entity": 14,
+      "schema": 30,
+      "log": 365,
+      "playbook": 30,
+      "discovery_playbook": 30
+    }
+  },
+  "documents": [
+    {
+      "path": "docs/flows/flow_overview.md",
+      "kind": "root_map",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/current_runtime.md",
+      "kind": "current_runtime",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/discovery_playbook.md",
+      "kind": "discovery_playbook",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/entities/functions/create-checkout-session.md",
+      "kind": "entity",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/flows/purchase_checkout.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/entities/functions/payment-webhook.md",
+      "kind": "entity",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/flows/payment_webhook.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/admin_dashboard_shell.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/auth_entry.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/payment_webhook.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/purchase_checkout.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/index.md",
+      "kind": "index",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/log.md",
+      "kind": "log",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/current_runtime.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/schema.md",
+      "kind": "schema",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/verification_playbook.md",
+      "kind": "playbook",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    }
+  ]
+}

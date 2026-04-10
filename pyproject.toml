@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "runtime-memory-kit"
+version = "0.1.0"
+description = "Config-driven runtime memory toolkit for codebases with flow docs."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+  { name = "MINARICREW" }
+]
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+rmem = "runtime_memory_kit.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.package-data]
+runtime_memory_kit = ["assets/**/*"]

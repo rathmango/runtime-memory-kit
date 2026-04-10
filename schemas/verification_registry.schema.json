@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtime-memory-kit.dev/schemas/verification_registry.schema.json",
+  "type": "object",
+  "required": ["documents"],
+  "properties": {
+    "defaults": {
+      "type": "object"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind", "last_verified_at", "verification_sources"],
+        "properties": {
+          "path": { "type": "string" },
+          "kind": { "type": "string" },
+          "last_verified_at": { "type": "string" },
+          "stale_after_days": { "type": "integer", "minimum": 0 },
+          "verification_sources": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
+
