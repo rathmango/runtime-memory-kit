@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "paths": {
+    "flow_overview": "docs/flows/flow_overview.md",
+    "runtime_root": "docs/flows/runtime",
+    "feature_registry": "docs/flows/runtime/feature_registry.json",
+    "update_map": "docs/flows/runtime/update_map.json",
+    "verification_registry": "docs/flows/runtime/verification_registry.json",
+    "surface_inventory": "docs/flows/runtime/surface_inventory.json",
+    "discovery_inventory": "docs/flows/runtime/discovery_inventory.json"
+  },
+  "discover": {
+    "scan_roots": {
+      "web_page_shell": {
+        "kind": "filesystem",
+        "path": "web/src/app",
+        "glob": "page.tsx",
+        "surface_type": "next_page"
+      },
+      "web_operator_console": {
+        "kind": "filesystem",
+        "path": "web/src/components",
+        "glob": "operator-console.tsx",
+        "surface_type": "ui_shell"
+      },
+      "api_main": {
+        "kind": "filesystem",
+        "path": "api",
+        "glob": "main.py",
+        "surface_type": "api_surface"
+      },
+      "automation_worker": {
+        "kind": "filesystem",
+        "path": "src/automation",
+        "glob": "worker.py",
+        "surface_type": "worker_runtime"
+      },
+      "worker_entrypoint": {
+        "kind": "filesystem",
+        "path": "tools",
+        "glob": "run_worker.py",
+        "surface_type": "ops_entrypoint"
+      },
+      "surface_inventory": {
+        "kind": "inventory_json",
+        "path": "docs/flows/runtime/surface_inventory.json",
+        "surface_type": "inventory_surface"
+      }
+    },
+    "ignore": {
+      "path_prefixes": [
+        "docs/",
+        "web/.next/",
+        "web/node_modules/"
+      ],
+      "glob_patterns": [
+        "**/__pycache__/**",
+        "**/*.pyc"
+      ]
+    }
+  },
+  "verify": {
+    "exclude_prefixes": [
+      "docs/flows/runtime/episodes/"
+    ],
+    "config_only_paths": [
+      "runtime-memory.config.json",
+      "docs/flows/runtime/feature_registry.json",
+      "docs/flows/runtime/surface_inventory.json",
+      "docs/flows/runtime/discovery_inventory.json"
+    ]
+  }
+}

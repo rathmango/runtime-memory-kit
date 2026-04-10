@@ -1,0 +1,20 @@
+{
+  "source": {
+    "mode": "manual_seed",
+    "generated_at": "2026-04-10T00:00:00"
+  },
+  "surfaces": [
+    {
+      "path": "queue://jobs",
+      "surface_type": "external_queue",
+      "enabled": true,
+      "include_in_runtime_memory": true
+    },
+    {
+      "path": "postgres://automation.jobs",
+      "surface_type": "external_store",
+      "enabled": true,
+      "include_in_runtime_memory": true
+    }
+  ]
+}

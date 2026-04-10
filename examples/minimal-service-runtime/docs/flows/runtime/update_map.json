@@ -1,0 +1,44 @@
+{
+  "always_required_docs": [
+    "docs/flows/flow_overview.md",
+    "docs/flows/runtime/index.md",
+    "docs/flows/runtime/current_runtime.md",
+    "docs/flows/runtime/log.md",
+    "docs/flows/runtime/verification_registry.json"
+  ],
+  "episode_dir": "docs/flows/runtime/episodes/",
+  "rules": [
+    {
+      "id": "local_console_shell",
+      "description": "web shell and local api path",
+      "exact_paths": [
+        "web/src/app/page.tsx",
+        "web/src/components/operator-console.tsx",
+        "api/main.py"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/local_console_shell.md",
+        "docs/flows/runtime/entities/web/console_shell.md",
+        "docs/flows/runtime/entities/api/local_api.md"
+      ],
+      "require_episode": false
+    },
+    {
+      "id": "automation_worker_runtime",
+      "description": "worker runtime and external queue/db surfaces",
+      "exact_paths": [
+        "src/automation/worker.py",
+        "tools/run_worker.py"
+      ],
+      "path_keywords": [
+        "queue://jobs",
+        "postgres://automation.jobs"
+      ],
+      "required_docs": [
+        "docs/flows/runtime/flows/automation_worker_runtime.md",
+        "docs/flows/runtime/entities/automation/worker_runtime.md"
+      ],
+      "require_episode": false
+    }
+  ]
+}

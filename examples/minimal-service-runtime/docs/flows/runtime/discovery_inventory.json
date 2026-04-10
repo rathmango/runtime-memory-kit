@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-04-10T22:11:58",
+  "mode": "full",
+  "source_meta": {
+    "mode": "manual_seed",
+    "generated_at": "2026-04-10T00:00:00"
+  },
+  "summary": {
+    "scanned_surfaces": 7,
+    "covered_surfaces": 7,
+    "uncovered_surfaces": 0
+  },
+  "surfaces": [
+    {
+      "path": "web/src/app/page.tsx",
+      "surface_type": "next_page",
+      "matched_features": [
+        "local_console_shell"
+      ]
+    },
+    {
+      "path": "web/src/components/operator-console.tsx",
+      "surface_type": "ui_shell",
+      "matched_features": [
+        "local_console_shell"
+      ]
+    },
+    {
+      "path": "api/main.py",
+      "surface_type": "api_surface",
+      "matched_features": [
+        "local_console_shell"
+      ]
+    },
+    {
+      "path": "src/automation/worker.py",
+      "surface_type": "worker_runtime",
+      "matched_features": [
+        "automation_worker_runtime"
+      ]
+    },
+    {
+      "path": "tools/run_worker.py",
+      "surface_type": "ops_entrypoint",
+      "matched_features": [
+        "automation_worker_runtime"
+      ]
+    },
+    {
+      "path": "queue://jobs",
+      "surface_type": "external_queue",
+      "matched_features": [
+        "automation_worker_runtime"
+      ]
+    },
+    {
+      "path": "postgres://automation.jobs",
+      "surface_type": "external_store",
+      "matched_features": [
+        "automation_worker_runtime"
+      ]
+    }
+  ],
+  "uncovered": []
+}

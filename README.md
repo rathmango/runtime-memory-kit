@@ -14,6 +14,7 @@
 - 엔진은 공용 레포에 둔다.
 - 프로젝트별 차이는 `runtime-memory.config.json`과 registry JSON에만 둔다.
 - Supabase, Codex hook, Obsidian은 core가 아니라 adapter 또는 integration layer로 본다.
+- deploy wrapper, operation journal, external dev memory도 core가 아니라 integration layer로 본다.
 
 ## 빠른 시작
 
@@ -22,6 +23,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 
+rmem init --list-presets
 rmem init --target /path/to/project --preset react-supabase
 cd /path/to/project
 rmem discover --mode full --write-inventory
@@ -52,8 +54,13 @@ rmem verify --mode full
 프로젝트에 runtime memory 기본 뼈대를 만든다.
 
 ```bash
+rmem init --list-presets
 rmem init --target . --preset react-supabase
+rmem init --target . --preset generic-service
 ```
+
+`generic-service` preset은 mixed service / polyglot repo에서 시작점으로 쓰는 broad bootstrap이다.
+실제로 운영할 때는 scan root를 프로젝트에 맞게 좁혀서 쓰는 것을 권장한다.
 
 ### `rmem discover`
 
@@ -104,10 +111,11 @@ rmem scaffold --feature-id purchase_checkout --register
 - runtime doc structure verification
 - flow/entity scaffold generation
 - React + Supabase용 기본 preset
+- mixed service용 generic-service preset
 
 ## 검증된 흐름
 
-현재 레포에는 `examples/minimal-react-supabase/` 예제가 포함되어 있고, 아래 흐름을 실제로 통과했다.
+현재 레포에는 `examples/minimal-react-supabase/`, `examples/minimal-service-runtime/` 예제가 포함되어 있고, 아래 흐름을 실제로 통과했다.
 
 ```bash
 rmem scaffold --repo-root examples/minimal-react-supabase --feature-id purchase_checkout --register
@@ -116,7 +124,22 @@ rmem scaffold --repo-root examples/minimal-react-supabase --feature-id auth_entr
 rmem scaffold --repo-root examples/minimal-react-supabase --feature-id admin_dashboard_shell --register
 rmem discover --repo-root examples/minimal-react-supabase --mode full --write-inventory
 rmem verify --repo-root examples/minimal-react-supabase --mode full
+
+rmem discover --repo-root examples/minimal-service-runtime --mode full --write-inventory
+rmem verify --repo-root examples/minimal-service-runtime --mode full
 ```
+
+## Custom Service Bootstrap
+
+Next.js + FastAPI + worker 같은 mixed service에서는 아래 흐름을 권장한다.
+
+1. `rmem init --target /path/to/project --preset generic-service`
+2. broad scan root를 프로젝트의 실제 진입점 위주로 좁힌다.
+3. 코드 파일 외 runtime surface는 `surface_inventory.json`에 추가한다.
+4. `feature_registry.json`과 `update_map.json`으로 문서 요구사항을 고정한다.
+5. deploy wrapper, Obsidian, operation memory 같은 것은 project integration layer에서 처리한다.
+
+`examples/minimal-service-runtime/`는 위 패턴의 최소 예제다.
 
 ## 다음 확장 포인트
 

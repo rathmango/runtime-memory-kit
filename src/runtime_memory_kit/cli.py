@@ -16,6 +16,7 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser = subparsers.add_parser("init", help="프로젝트에 runtime memory 기본 뼈대를 만든다.")
     init_parser.add_argument("--target", default=".", help="초기화할 프로젝트 루트")
     init_parser.add_argument("--preset", default="react-supabase", help="초기화 preset")
+    init_parser.add_argument("--list-presets", action="store_true", help="사용 가능한 preset 목록만 출력한다.")
     init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
 
     discover_parser = subparsers.add_parser("discover", help="runtime surface coverage를 계산한다.")
@@ -45,7 +46,12 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.command == "init":
-        status, output = run_init(target=args.target, preset=args.preset, force=args.force)
+        status, output = run_init(
+            target=args.target,
+            preset=args.preset,
+            force=args.force,
+            list_presets=args.list_presets,
+        )
         print(output)
         return status
 
@@ -73,3 +79,7 @@ def main() -> int:
 
     parser.error(f"알 수 없는 command 입니다: {args.command}")
     return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,120 @@
+{
+  "defaults": {
+    "stale_after_days": {
+      "root_map": 30,
+      "index": 30,
+      "current_runtime": 14,
+      "flow": 14,
+      "entity": 14,
+      "schema": 30,
+      "log": 365,
+      "playbook": 30,
+      "discovery_playbook": 30
+    }
+  },
+  "documents": [
+    {
+      "path": "docs/flows/flow_overview.md",
+      "kind": "root_map",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/current_runtime.md",
+      "kind": "current_runtime",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "web/src/app/page.tsx",
+        "api/main.py",
+        "src/automation/worker.py"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/discovery_playbook.md",
+      "kind": "discovery_playbook",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/entities/api/local_api.md",
+      "kind": "entity",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "api/main.py"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/entities/automation/worker_runtime.md",
+      "kind": "entity",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "src/automation/worker.py",
+        "tools/run_worker.py"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/entities/web/console_shell.md",
+      "kind": "entity",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "web/src/components/operator-console.tsx"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/automation_worker_runtime.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "src/automation/worker.py",
+        "tools/run_worker.py",
+        "docs/flows/runtime/surface_inventory.json"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/flows/local_console_shell.md",
+      "kind": "flow",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "web/src/app/page.tsx",
+        "web/src/components/operator-console.tsx",
+        "api/main.py"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/index.md",
+      "kind": "index",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/flow_overview.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/log.md",
+      "kind": "log",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/current_runtime.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/schema.md",
+      "kind": "schema",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    },
+    {
+      "path": "docs/flows/runtime/verification_playbook.md",
+      "kind": "playbook",
+      "last_verified_at": "2026-04-10",
+      "verification_sources": [
+        "docs/flows/runtime/index.md"
+      ]
+    }
+  ]
+}

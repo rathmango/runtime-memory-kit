@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "paths": {
+    "flow_overview": "docs/flows/flow_overview.md",
+    "runtime_root": "docs/flows/runtime",
+    "feature_registry": "docs/flows/runtime/feature_registry.json",
+    "update_map": "docs/flows/runtime/update_map.json",
+    "verification_registry": "docs/flows/runtime/verification_registry.json",
+    "surface_inventory": "docs/flows/runtime/surface_inventory.json",
+    "discovery_inventory": "docs/flows/runtime/discovery_inventory.json"
+  },
+  "discover": {
+    "scan_roots": {
+      "web_shells": {
+        "kind": "filesystem",
+        "path": "web",
+        "glob": "**/*",
+        "extensions": [
+          ".ts",
+          ".tsx",
+          ".js",
+          ".jsx",
+          ".py"
+        ],
+        "surface_type": "web_runtime"
+      },
+      "api_runtime": {
+        "kind": "filesystem",
+        "path": "api",
+        "glob": "**/*",
+        "extensions": [
+          ".py",
+          ".ts",
+          ".js"
+        ],
+        "surface_type": "api_surface"
+      },
+      "core_runtime": {
+        "kind": "filesystem",
+        "path": "src",
+        "glob": "**/*",
+        "extensions": [
+          ".py",
+          ".ts",
+          ".tsx",
+          ".js",
+          ".jsx"
+        ],
+        "surface_type": "runtime_surface"
+      },
+      "ops_runtime": {
+        "kind": "filesystem",
+        "path": "tools",
+        "glob": "**/*",
+        "extensions": [
+          ".py",
+          ".sh",
+          ".ts",
+          ".js"
+        ],
+        "surface_type": "ops_surface"
+      },
+      "surface_inventory": {
+        "kind": "inventory_json",
+        "path": "docs/flows/runtime/surface_inventory.json",
+        "surface_type": "inventory_surface"
+      }
+    },
+    "ignore": {
+      "path_prefixes": [
+        "docs/",
+        "public/",
+        "dist/",
+        "build/",
+        "vendor/"
+      ],
+      "path_contains": [
+        "/node_modules/",
+        "/.next/",
+        "/__pycache__/"
+      ],
+      "glob_patterns": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/*.pyc"
+      ]
+    }
+  },
+  "verify": {
+    "exclude_prefixes": [
+      "docs/flows/runtime/episodes/"
+    ],
+    "config_only_paths": [
+      "runtime-memory.config.json",
+      "docs/flows/runtime/feature_registry.json",
+      "docs/flows/runtime/surface_inventory.json",
+      "docs/flows/runtime/discovery_inventory.json"
+    ]
+  }
+}

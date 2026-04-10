@@ -1,0 +1,76 @@
+{
+  "features": [
+    {
+      "id": "local_console_shell",
+      "description": "web shell + local api health path",
+      "update_map_rule_id": "local_console_shell",
+      "discovery": {
+        "exact_paths": [
+          "web/src/app/page.tsx",
+          "web/src/components/operator-console.tsx",
+          "api/main.py"
+        ]
+      },
+      "scaffold": [
+        {
+          "kind": "flow",
+          "path": "docs/flows/runtime/flows/local_console_shell.md",
+          "verification_sources": [
+            "web/src/app/page.tsx",
+            "api/main.py"
+          ]
+        },
+        {
+          "kind": "entity",
+          "path": "docs/flows/runtime/entities/web/console_shell.md",
+          "entity_type": "ui_shell",
+          "verification_sources": [
+            "web/src/components/operator-console.tsx"
+          ]
+        },
+        {
+          "kind": "entity",
+          "path": "docs/flows/runtime/entities/api/local_api.md",
+          "entity_type": "api_surface",
+          "verification_sources": [
+            "api/main.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation_worker_runtime",
+      "description": "worker runtime and external inventory surfaces",
+      "update_map_rule_id": "automation_worker_runtime",
+      "discovery": {
+        "exact_paths": [
+          "src/automation/worker.py",
+          "tools/run_worker.py"
+        ],
+        "path_keywords": [
+          "queue://jobs",
+          "postgres://automation.jobs"
+        ]
+      },
+      "scaffold": [
+        {
+          "kind": "flow",
+          "path": "docs/flows/runtime/flows/automation_worker_runtime.md",
+          "verification_sources": [
+            "src/automation/worker.py",
+            "tools/run_worker.py"
+          ]
+        },
+        {
+          "kind": "entity",
+          "path": "docs/flows/runtime/entities/automation/worker_runtime.md",
+          "entity_type": "worker_runtime",
+          "verification_sources": [
+            "src/automation/worker.py",
+            "tools/run_worker.py"
+          ]
+        }
+      ]
+    }
+  ]
+}
