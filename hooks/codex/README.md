@@ -1,25 +1,59 @@
 # Codex Hook Integration
 
-`runtime-memory-kit`의 core는 hook에 의존하지 않는다. 대신 아래 두 단계로 통합한다.
+`runtime-memory-kit`은 Codex hook 로직을 직접 소유하지 않는다.
+대신 Codex가 호출할 **공용 gate command**를 제공한다.
 
-1. 대상 프로젝트에 `rmem` CLI를 설치한다.
-2. pre-tool 또는 pre-push hook에서 아래 명령을 호출한다.
+## 역할 분리
+
+- Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion repo `claude-codex-bridge-kit`가 맡는다.
+- 이 레포는 runtime memory 문서 세트와 runtime sync gate를 맡는다.
+
+즉 Codex 통합의 권장 구조는 아래와 같다.
+
+1. bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/config.toml` 최소 브리지를 붙인다.
+2. Codex hook이나 wrapper script에서 `rmem gate`를 호출한다.
+3. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
+
+## 최소 호출 패턴
+
+pre-tool, pre-push, deploy wrapper 같은 실행단에서 **같은 변경셋의 path 전체**를 `rmem gate`에 넘긴다.
 
 ```bash
-rmem discover --mode targeted --paths <changed-paths...>
-rmem verify --mode minimal --paths <required-docs...>
+rmem gate --paths <changed-paths...>
 ```
+
+예시:
+
+```bash
+rmem gate --paths \
+  src/pages/Checkout.tsx \
+  docs/flows/flow_overview.md \
+  docs/flows/runtime/current_runtime.md \
+  docs/flows/runtime/verification_registry.json \
+  docs/flows/runtime/flows/purchase_checkout.md \
+  docs/flows/runtime/entities/functions/create-checkout-session.md
+```
+
+## `rmem gate`가 하는 일
+
+`rmem gate`는 아래를 순서대로 수행한다.
+
+1. 변경 path 중 runtime candidate를 추린다.
+2. targeted discovery로 미등록 runtime surface를 막는다.
+3. `update_map.json`에서 필요한 문서 집합을 계산한다.
+4. 같은 변경셋에 필요한 runtime 문서와 episode 문서가 포함됐는지 본다.
+5. 문서가 다 있으면 `rmem verify --mode minimal`을 같은 문서 집합에 대해 실행한다.
 
 ## 권장 전략
 
-- hook은 core toolkit을 import하지 말고 CLI만 호출한다.
-- 어떤 문서를 mandatory로 요구할지는 대상 프로젝트의 `update_map.json`이 결정한다.
-- hook의 역할은 `실행 순서 강제`이지 `규칙 하드코딩`이 아니다.
-- deploy wrapper나 operation note 생성은 hook 바깥의 project integration layer에서 처리한다.
+- hook은 `rmem` CLI만 호출하고, project-specific rule을 재하드코딩하지 않는다.
+- mandatory doc 계산은 `update_map.json`이 맡고, hook은 실행 순서만 강제한다.
+- raw push / deploy / migration 차단은 Codex rule 또는 wrapper script가 맡고, runtime doc sync 판정은 `rmem gate`가 맡는다.
+- operation note, journal, deploy wrapper는 이 레포가 아니라 project integration layer에서 처리한다.
 
 ## Mixed Service 권장 패턴
 
 - runtime truth는 repo `docs/flows/runtime/*`에 둔다.
 - 외부 Obsidian, operation journal, deploy log는 별도 adapter 또는 wrapper에서 다룬다.
-- hook은 최소한으로 유지하고, `rmem discover`/`rmem verify` 호출만 담당하게 한다.
-- raw push/deploy/migration 차단과 journal 기록은 프로젝트별 wrapper에 맡긴다.
+- Codex hook은 얇게 유지하고 `rmem gate` 호출만 담당하게 한다.
+- 전체 stale audit는 hook이 아니라 사람이 `rmem verify --mode full`로 별도 실행한다.

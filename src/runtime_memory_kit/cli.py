@@ -4,6 +4,7 @@ import argparse
 
 from runtime_memory_kit.config import load_project_config
 from runtime_memory_kit.discover import run_discovery
+from runtime_memory_kit.gate import run_gate
 from runtime_memory_kit.init_project import run_init
 from runtime_memory_kit.scaffold import run_scaffold
 from runtime_memory_kit.verify import run_verifier
@@ -31,6 +32,20 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser.add_argument("--paths", nargs="*", default=[])
     verify_parser.add_argument("--repo-root")
     verify_parser.add_argument("--config")
+
+    gate_parser = subparsers.add_parser(
+        "gate",
+        help="변경 path 집합을 기준으로 runtime 문서 동기화 게이트를 검사한다.",
+    )
+    gate_parser.add_argument("--paths", nargs="*", default=[])
+    gate_parser.add_argument("--repo-root")
+    gate_parser.add_argument("--config")
+    gate_parser.add_argument(
+        "--format",
+        choices=("text", "hook"),
+        default="text",
+        help="hook에서 읽기 쉬운 한 줄 출력이 필요하면 hook을 사용한다.",
+    )
 
     scaffold_parser = subparsers.add_parser("scaffold", help="feature 기준 flow/entity 문서 초안을 만든다.")
     scaffold_parser.add_argument("--feature-id", required=True)
@@ -69,6 +84,11 @@ def main() -> int:
 
     if args.command == "verify":
         status, output = run_verifier(config=config, mode=args.mode, paths=args.paths)
+        print(output)
+        return status
+
+    if args.command == "gate":
+        status, output = run_gate(config=config, paths=args.paths, output_format=args.format)
         print(output)
         return status
 
