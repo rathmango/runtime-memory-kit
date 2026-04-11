@@ -1,3 +1,12 @@
+---
+kind: experiment
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - areas/agent_operating_model.md
+  - repo docs/agent_overview.md
+---
+
 # Agent Stack Bootstrap
 
 ## Problem

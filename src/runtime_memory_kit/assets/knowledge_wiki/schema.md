@@ -40,6 +40,19 @@
 - `experiments/*`는 한 번의 시도에 대해 problem, hypothesis, change, outcome을 남긴다.
 - `log.md`는 append-only다.
 
+## Lightweight Metadata
+
+durable note에는 최소한 아래 metadata를 둔다.
+
+- `status`
+  - `active`, `open`, `superseded`, `deprecated`
+- `last_confirmed_at`
+  - 마지막으로 이 note가 현재 truth와 맞는지 확인한 날짜
+- `sources`
+  - 이 note가 기대고 있는 source, runtime doc, experiment
+- `superseded_by`
+  - superseded 상태일 때 새 canon note
+
 ## Linking Rules
 
 - experiment는 관련 area/decision을 링크한다.
@@ -50,10 +63,11 @@
 
 1. 새 source, 질문, 실험 결과를 읽는다.
 2. 기존 `areas/*`나 `decisions/*`를 먼저 업데이트한다.
-3. 필요하면 새 `experiments/*` note를 만든다.
-4. 중요한 변화를 `log.md`에 남긴다.
-5. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
-6. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
+3. durable note의 `status`, `last_confirmed_at`, `sources` metadata를 함께 갱신한다.
+4. 필요하면 새 `experiments/*` note를 만든다.
+5. 중요한 변화를 `log.md`에 남긴다.
+6. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
+7. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
 
 ## Anti-Patterns
 

@@ -1,3 +1,13 @@
+---
+kind: decision
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - bootstrap_assessment.md
+  - areas/agent_operating_model.md
+  - repo docs/agent_overview.md
+---
+
 # Single Canon With Thin Bridges
 
 ## Context

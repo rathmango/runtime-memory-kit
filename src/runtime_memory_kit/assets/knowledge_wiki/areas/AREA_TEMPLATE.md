@@ -1,3 +1,11 @@
+---
+kind: area
+status: active
+last_confirmed_at: YYYY-MM-DD
+sources:
+  - repo docs/flows/runtime/current_runtime.md
+---
+
 # Area: <name>
 
 ## Purpose

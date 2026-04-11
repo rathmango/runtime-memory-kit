@@ -1,3 +1,14 @@
+---
+kind: area
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - bootstrap_assessment.md
+  - repo docs/agent_overview.md
+  - CLAUDE.md
+  - AGENTS.md
+---
+
 # Agent Operating Model
 
 ## Purpose

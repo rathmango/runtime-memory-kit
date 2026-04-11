@@ -1,3 +1,12 @@
+---
+kind: experiment
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - index.md
+  - current_focus.md
+---
+
 # Knowledge Wiki Bootstrap
 
 ## Problem

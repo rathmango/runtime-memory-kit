@@ -1,3 +1,12 @@
+---
+kind: decision
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - areas/operator_loop.md
+  - experiments/2026-04-11_queue_first_scope.md
+---
+
 # Decision: console-first triage
 
 ## Status

@@ -1,3 +1,12 @@
+---
+kind: area
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - current_focus.md
+  - log.md
+---
+
 # Legacy Deep Notes
 
 ## Why This Page Exists

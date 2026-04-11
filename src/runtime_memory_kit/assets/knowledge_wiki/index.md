@@ -41,8 +41,10 @@
 - 새 문서를 만들기 전에 기존 `areas/*`와 hub page를 먼저 업데이트할 수 있는지 본다.
 - unknown repo나 freshly bootstrapped repo에서는 `rmem bootstrap-assess` 결과를 먼저 읽고 low-confidence question을 early confirm 한다.
 - `current_focus.md`는 짧은 dashboard로 유지하고 long-form session dump로 키우지 않는다.
+- durable note를 갱신할 때는 `status`, `last_confirmed_at`, `sources` metadata도 같이 갱신한다.
 - runtime topology, endpoint truth, worker path 같은 실행 구조는 runtime docs에 둔다.
 - 결론이 바뀌면 관련 page를 먼저 고치고 `log.md`에 그 변화를 남긴다.
 - branch-local current runtime은 knowledge wiki에 실시간 mirror하지 않는다.
 - starter durable page는 disposable sample이 아니라 첫 promotion target이다.
 - legacy scratchpad나 deep note가 이미 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
+- 관련 note를 빨리 찾고 싶으면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`를 쓴다.

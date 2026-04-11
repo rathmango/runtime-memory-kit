@@ -1,3 +1,13 @@
+---
+kind: area
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - bootstrap_assessment.md
+  - repo docs/flows/flow_overview.md
+  - repo docs/flows/runtime/current_runtime.md
+---
+
 # Project Loop
 
 ## Purpose

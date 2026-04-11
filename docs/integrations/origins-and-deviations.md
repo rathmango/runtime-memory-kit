@@ -17,8 +17,10 @@
 - "지금 무엇이 사실인가"와 "그걸 왜 그렇게 믿는가"를 분리해 남긴다.
 - provenance를 잃지 않으려 한다.
   - runtime 쪽에서는 `verification_registry.json`, `Verification Sources`, `docs/flows/runtime/log.md`
-  - knowledge 쪽에서는 `experiments/*`, `decisions/*`, `log.md`
+  - knowledge 쪽에서는 `experiments/*`, `decisions/*`, `log.md`, durable note metadata (`status`, `last_confirmed_at`, `sources`, `superseded_by`)
 - current truth와 historical trail을 동시에 보존하려 한다.
+- local search도 knowledge read-order를 반영하는 lightweight query로 제공한다.
+  - `rmem knowledge-search`
 
 ## What We Keep From LLM Wiki
 
@@ -30,6 +32,7 @@
 - LLM이 임의 scratchpad를 키우는 대신, 명시된 schema와 read-order를 따라 wiki를 유지하게 한다.
 - `index.md`와 `log.md`를 special file로 둔다.
 - ingest / query / lint cadence를 explicit workflow로 둔다.
+- query는 graph retrieval이 아니라 file-first `rmem knowledge-search`로 가볍게 둔다.
 - 새 insight가 chat history에서 사라지지 않고 durable page로 승격되게 한다.
 
 ## Where We Deliberately Differ
@@ -117,6 +120,7 @@ Karpathy의 gist는 특정 tool constitution보다 wiki 운영에 초점이 있�
 - LLM Wiki에서 `raw/wiki/schema + index/log + ingest/query/lint` 운영 모델을 가져온 뒤
 - software repo에서 raw source provenance가 비지 않도록 optional `raw/*` scaffold를 붙이고
 - software repo 운영에 맞게 `runtime docs`, `same-changeset gate`, `bootstrap assessment`, `mixed-agent canon`을 추가한 형태다.
+- note-level temporal/provenance metadata와 file-first knowledge search를 추가한 형태다.
 
 ## Self-Audit Checklist
 

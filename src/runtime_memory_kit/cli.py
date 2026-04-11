@@ -8,6 +8,7 @@ from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
 from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init, run_source_init
 from runtime_memory_kit.knowledge_lint import run_knowledge_lint
+from runtime_memory_kit.knowledge_search import run_knowledge_search
 from runtime_memory_kit.knowledge_verify import run_knowledge_verify
 from runtime_memory_kit.scaffold import run_scaffold
 from runtime_memory_kit.verify import run_verifier
@@ -68,12 +69,44 @@ def build_parser() -> argparse.ArgumentParser:
         default=80,
         help="current_focus.md 최대 권장 줄 수",
     )
+    knowledge_lint_parser.add_argument(
+        "--stale-days",
+        type=int,
+        default=45,
+        help="active/open durable note의 last_confirmed_at 경고 기준 일수",
+    )
+    knowledge_lint_parser.add_argument(
+        "--inbox-max-days",
+        type=int,
+        default=21,
+        help="raw inbox note 방치 경고 기준 일수",
+    )
 
     knowledge_verify_parser = subparsers.add_parser(
         "knowledge-verify",
         help="companion knowledge wiki 기본 구조와 starter note를 검증한다.",
     )
     knowledge_verify_parser.add_argument("--target", default=".", help="knowledge wiki root")
+
+    knowledge_search_parser = subparsers.add_parser(
+        "knowledge-search",
+        help="knowledge wiki note를 가볍게 검색한다.",
+    )
+    knowledge_search_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_search_parser.add_argument("--query", required=True, help="검색할 query")
+    knowledge_search_parser.add_argument(
+        "--kind",
+        choices=("area", "decision", "experiment", "hub", "dashboard", "index", "log", "assessment", "other"),
+        help="특정 note kind만 검색한다.",
+    )
+    knowledge_search_parser.add_argument(
+        "--status",
+        choices=("active", "open", "superseded", "deprecated"),
+        help="특정 metadata status만 검색한다.",
+    )
+    knowledge_search_parser.add_argument("--limit", type=int, default=10, help="최대 결과 수")
+    knowledge_search_parser.add_argument("--include-raw", action="store_true", help="raw source note도 함께 검색한다.")
+    knowledge_search_parser.add_argument("--raw-root", help="raw source root. 생략하면 target 기준으로 추론한다.")
 
     agent_init_parser = subparsers.add_parser(
         "agent-init",
@@ -166,12 +199,30 @@ def main() -> int:
         return status
 
     if args.command == "knowledge-lint":
-        status, output = run_knowledge_lint(target=args.target, focus_max_lines=args.focus_max_lines)
+        status, output = run_knowledge_lint(
+            target=args.target,
+            focus_max_lines=args.focus_max_lines,
+            stale_days=args.stale_days,
+            inbox_max_days=args.inbox_max_days,
+        )
         print(output)
         return status
 
     if args.command == "knowledge-verify":
         status, output = run_knowledge_verify(target=args.target)
+        print(output)
+        return status
+
+    if args.command == "knowledge-search":
+        status, output = run_knowledge_search(
+            target=args.target,
+            query=args.query,
+            kind=args.kind,
+            status=args.status,
+            limit=args.limit,
+            include_raw=args.include_raw,
+            raw_root=args.raw_root,
+        )
         print(output)
         return status
 

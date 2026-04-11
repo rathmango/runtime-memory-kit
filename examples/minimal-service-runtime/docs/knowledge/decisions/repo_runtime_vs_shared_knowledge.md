@@ -1,3 +1,12 @@
+---
+kind: decision
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - runtime_bridge.md
+  - repo docs/flows/runtime/current_runtime.md
+---
+
 # Repo Runtime Vs Shared Knowledge
 
 ## Context

@@ -170,11 +170,23 @@ repo 안 source provenance도 같이 운영하려면 아래 raw source library�
 
 - `bootstrap_assessment.md`
 
+starter durable note에는 기본 metadata가 같이 들어간다.
+
+- `status`
+- `last_confirmed_at`
+- `sources`
+- 필요 시 `superseded_by`
+
 ## 운영 규칙
 
 - runtime gate는 runtime docs만 검사한다.
 - raw sources는 immutable input lane으로 두고, synthesis는 wiki와 runtime docs로 승격한다.
 - companion wiki는 same-changeset hard gate보다 ingest/query/lint cadence로 운영한다.
+- durable `areas/*`, `decisions/*`, `experiments/*` note에는 lightweight metadata를 둔다.
+  - `status`
+  - `last_confirmed_at`
+  - `sources`
+  - 필요 시 `superseded_by`
 - `current_focus.md`는 짧은 dashboard로 유지한다. 길어지기 시작하면 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
 - starter hub `product/*`, `algorithms/*`와 starter `areas/*`, `decisions/*`, `experiments/*`는 샘플이 아니라 첫 durable promotion target으로 유지한다.
 - unknown repo에서는 `rmem bootstrap-assess`를 먼저 돌리고, low-confidence question은 durable note를 키우기 전에 사용자에게 확인한다.
@@ -183,6 +195,7 @@ repo 안 source provenance도 같이 운영하려면 아래 raw source library�
 - runtime behavior가 바뀌었다면 companion wiki만 고치지 말고 runtime docs도 함께 갱신한다.
 - 필요하면 `rmem knowledge-verify --target <wiki-root>`로 기본 구조와 starter page 존재 여부를 먼저 확인한다.
 - 필요하면 `rmem knowledge-lint --target <wiki-root>`로 giant current_focus / missing promotion 상태를 점검한다.
+- 필요하면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 living canon을 가볍게 찾는다.
 
 ## 추천 읽기 순서
 

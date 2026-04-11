@@ -18,7 +18,7 @@
 - `LLM Wiki` 철학에는 **강하게 정렬**되어 있다.
 - `Graphiti` 철학에는 **문제 설정 수준에서는 정렬**, 구현 수준에서는 **부분 정렬**이다.
 - 가장 큰 intentional deviation은 `runtime docs + same-changeset gate`를 별도 core로 둔 점이다.
-- `raw sources`는 이제 first-class scaffold가 됐고, 남은 큰 gap은 richer `knowledge query/lint`와 structured provenance 쪽이다.
+- `raw sources`, lightweight knowledge search, note-level provenance/temporal metadata는 들어갔고, 남은 큰 gap은 deeper semantic lint와 graph-native memory 쪽이다.
 
 ## Scorecard
 
@@ -37,6 +37,15 @@
   - `rmem source-init`
   - `rmem init --with-raw-sources`
   - `raw/inbox`, `raw/sources`, `raw/assets`, `SOURCE_TEMPLATE.md`
+- lightweight knowledge search를 제공한다.
+  - `rmem knowledge-search`
+  - file-first local markdown search
+  - `current_focus`, `index`, `status` 가중치
+- durable note에 note-level provenance / temporal metadata를 둔다.
+  - `status`
+  - `last_confirmed_at`
+  - `sources`
+  - `superseded_by`
 - `schema`를 실제 운영 config로 쓴다.
   - `CLAUDE.md`, `AGENTS.md`, wiki `schema.md`, starter skill이 read-order와 update rule을 정한다.
 - `index.md`와 `log.md`를 special file로 둔다.
@@ -49,12 +58,12 @@
 ### Where We Are Only Partially There
 
 - source ingest automation은 아직 가볍다.
-  - `raw/*` scaffold는 생겼지만 dedupe, staleness, inbox aging, promotion health-check는 아직 없다.
-- query tooling이 아직 약하다.
-  - 현재는 `index.md`와 manual reading을 전제로 하고, wiki search/query CLI는 없다.
-- lint가 Karpathy가 말한 full health-check 수준까지는 아니다.
-  - 현재 lint는 giant `current_focus`, durable promotion 부족, starter structure 중심이다.
-  - contradiction, orphan page, missing backlinks, superseded claim 검사는 아직 없다.
+  - `raw/*` scaffold와 기본 inbox aging lint는 생겼지만 dedupe, source existence validation, promotion health-check는 아직 얕다.
+- query tooling은 들어갔지만 여전히 lightweight하다.
+  - `knowledge-search`는 local markdown ranking 기반이지 semantic / graph retrieval은 아니다.
+- lint는 richer해졌지만 full health-check 수준은 아니다.
+  - current_focus drift, metadata, orphan, stale note, superseded link, raw inbox aging은 본다.
+  - contradiction, source existence validation, claim-level conflict 검사는 아직 없다.
 
 ### Verdict
 
@@ -137,25 +146,20 @@ unknown repo에서 LLM이 멈추지 않게
 
 아래 네 개가 지금 가장 큰 gap이다.
 
-1. knowledge lint가 contradiction/orphan/staleness/backlink 검사까지는 못 한다.
-2. knowledge query/search tooling이 없다.
-3. provenance가 structured temporal model이 아니라 문서 규율 수준에 머문다.
-4. raw source inbox/promote health-check가 없다.
+1. knowledge lint가 contradiction, source existence validation, claim-level conflict 검사까지는 못 한다.
+2. provenance가 note-level metadata이지 fact-level temporal model은 아니다.
+3. knowledge search가 local ranking이지 semantic/graph retrieval은 아니다.
+4. raw source dedupe / promotion health-check는 아직 얕다.
 
 ## 5. Suggested Next Upgrades
 
 reference 철학에 더 가까워지려면 다음 순서가 좋다.
 
-1. `knowledge-lint` 확장
-   - orphan page
-   - missing backlinks
-   - stale decision / stale experiment references
-2. `knowledge search/query` CLI 또는 local markdown search integration 추가
-3. optional provenance frontmatter / citation convention 추가
-4. optional temporal claim schema 추가
-   - 예: status, superseded_by, last_confirmed_at
-5. raw source inbox aging / promotion lint 추가
-   - 예: 오래 방치된 inbox note, attachment without source record
+1. `knowledge-lint`에 contradiction / source existence validation 추가
+2. note-level metadata에서 claim-level temporal model로 확장할지 결정
+3. local markdown search 위에 optional semantic rerank를 올릴지 결정
+4. raw source dedupe / promotion lint 추가
+   - 예: 중복 source, attachment without source record
 
 ## Bottom Line
 
@@ -169,4 +173,4 @@ reference 철학에 더 가까워지려면 다음 순서가 좋다.
 - "Graphiti와 LLM Wiki에서 영감을 받았다"
 - "LLM Wiki 쪽은 운영 모델로 강하게 반영했다"
 - "Graphiti 쪽은 provenance / evolving truth 철학을 가져왔지만 graph-native implementation은 아니다"
-- "software repo 운영에 맞게 runtime docs, runtime gate, mixed-agent canon, bootstrap assessment를 추가했다"
+- "software repo 운영에 맞게 runtime docs, runtime gate, mixed-agent canon, bootstrap assessment, lightweight metadata/search를 추가했다"

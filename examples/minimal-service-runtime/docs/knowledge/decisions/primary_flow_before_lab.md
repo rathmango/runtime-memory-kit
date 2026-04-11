@@ -1,3 +1,12 @@
+---
+kind: decision
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - bootstrap_assessment.md
+  - areas/production_surface.md
+---
+
 # Primary Flow Before Lab
 
 ## Context

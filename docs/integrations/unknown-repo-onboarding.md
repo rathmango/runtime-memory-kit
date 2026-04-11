@@ -104,6 +104,13 @@ source-heavy project라면 raw source lane도 첫날 같이 만든다.
 - `decisions/single_canon_with_thin_bridges.md`
   - top-level canon choice
 
+starter durable note를 그대로 둘 때도 최소 metadata는 확인한다.
+
+- `status`
+- `last_confirmed_at`
+- `sources`
+- 필요 시 `superseded_by`
+
 이 단계에서 giant `current_focus.md`를 만들기 시작하면 구조는 이미 실패한 것이다.
 
 ## 5. Agent Layer Wiring
@@ -139,6 +146,7 @@ rmem discover --mode full --write-inventory
 rmem verify --mode full
 rmem knowledge-verify --target <wiki-root>
 rmem knowledge-lint --target <wiki-root>
+rmem knowledge-search --target <wiki-root> --query "primary flow"
 ```
 
 이 단계에서 막히면 scaffold를 더 늘리기 전에 경로/구조부터 바로잡는다.

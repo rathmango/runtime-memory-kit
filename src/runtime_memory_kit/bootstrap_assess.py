@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import Iterable, Optional
@@ -11,6 +11,7 @@ from runtime_memory_kit.common import normalize_path, unique_messages
 from runtime_memory_kit.config import ProjectConfig, load_project_config
 from runtime_memory_kit.discover import discover_repo_surfaces
 from runtime_memory_kit.init_project import InitResult, copy_knowledge_wiki_assets
+from runtime_memory_kit.knowledge_notes import compose_note, split_frontmatter
 
 
 ASSET_ROOT = files("runtime_memory_kit") / "assets" / "knowledge_wiki"
@@ -601,6 +602,18 @@ def _assessment_note_content(repo_root: Path, target_root: Path, assessment: Ass
 """
 
 
+def _note_with_metadata(*, kind: str, status: str, sources: list[str], body: str, superseded_by: str = "") -> str:
+    metadata: dict[str, object] = {
+        "kind": kind,
+        "status": status,
+        "last_confirmed_at": date.today().isoformat(),
+        "sources": sources,
+    }
+    if superseded_by:
+        metadata["superseded_by"] = superseded_by
+    return compose_note(body, metadata)
+
+
 def _current_focus_seed(repo_root: Path, target_root: Path, assessment: Assessment) -> str:
     questions = assessment.questions[:3] or ["Confirm the proposed bootstrap assessment before treating it as canon."]
     return f"""# Current Focus
@@ -644,7 +657,7 @@ def _project_loop_seed(repo_root: Path, path: Path, assessment: Assessment) -> s
     runtime_ref = _repo_doc_ref(repo_root, path, "docs/flows/runtime/current_runtime.md")
     overview_ref = _repo_doc_ref(repo_root, path, "docs/flows/flow_overview.md")
     sources = assessment.primary_flow.selected_paths or ["none detected yet"]
-    return f"""# Project Loop
+    body = f"""# Project Loop
 
 ## Purpose
 
@@ -675,13 +688,19 @@ def _project_loop_seed(repo_root: Path, path: Path, assessment: Assessment) -> s
 - {overview_ref}
 - {runtime_ref}
 """
+    return _note_with_metadata(
+        kind="area",
+        status="active",
+        sources=["bootstrap_assessment.md", "repo docs/flows/flow_overview.md", "repo docs/flows/runtime/current_runtime.md"],
+        body=body,
+    )
 
 
 def _production_surface_seed(repo_root: Path, path: Path, assessment: Assessment) -> str:
     runtime_ref = _repo_doc_ref(repo_root, path, "docs/flows/runtime/current_runtime.md")
     secondary = assessment.primary_flow.secondary_paths or ["none detected yet"]
     selected = assessment.primary_flow.selected_paths or ["none detected yet"]
-    return f"""# Production Surface
+    body = f"""# Production Surface
 
 ## Purpose
 
@@ -716,10 +735,16 @@ def _production_surface_seed(repo_root: Path, path: Path, assessment: Assessment
 - `../bootstrap_assessment.md`
 - {runtime_ref}
 """
+    return _note_with_metadata(
+        kind="area",
+        status="active",
+        sources=["bootstrap_assessment.md", "repo docs/flows/runtime/current_runtime.md"],
+        body=body,
+    )
 
 
 def _agent_operating_model_seed(assessment: Assessment) -> str:
-    return f"""# Agent Operating Model
+    body = f"""# Agent Operating Model
 
 ## Purpose
 
@@ -759,11 +784,17 @@ def _agent_operating_model_seed(assessment: Assessment) -> str:
 - `../bootstrap_assessment.md`
 - repo `docs/agent_overview.md`
 """
+    return _note_with_metadata(
+        kind="area",
+        status="active",
+        sources=["bootstrap_assessment.md", "repo docs/agent_overview.md", "CLAUDE.md", "AGENTS.md"],
+        body=body,
+    )
 
 
 def _primary_flow_decision_seed(assessment: Assessment) -> str:
     secondary = assessment.primary_flow.secondary_paths or ["none detected yet"]
-    return f"""# Primary Flow Before Lab
+    body = f"""# Primary Flow Before Lab
 
 ## Context
 
@@ -788,10 +819,16 @@ def _primary_flow_decision_seed(assessment: Assessment) -> str:
 - project의 핵심 job-to-be-done이 바뀌어 primary surface 자체가 달라질 때
 - bootstrap assessment의 low-confidence primary flow가 실제 runtime 사용 패턴과 다르게 드러날 때
 """
+    return _note_with_metadata(
+        kind="decision",
+        status="active",
+        sources=["bootstrap_assessment.md", "areas/production_surface.md"],
+        body=body,
+    )
 
 
 def _single_canon_decision_seed(assessment: Assessment) -> str:
-    return f"""# Single Canon With Thin Bridges
+    body = f"""# Single Canon With Thin Bridges
 
 ## Context
 
@@ -818,6 +855,12 @@ def _single_canon_decision_seed(assessment: Assessment) -> str:
 - 특정 tool의 native skill/runbook layer가 top-level canon보다 더 안정적인 정본이 될 때
 - bootstrap assessment의 low-confidence canon proposal이 실제 team convention과 다르게 확인될 때
 """
+    return _note_with_metadata(
+        kind="decision",
+        status="active",
+        sources=["bootstrap_assessment.md", "areas/agent_operating_model.md", "repo docs/agent_overview.md"],
+        body=body,
+    )
 
 
 def _append_log_entry(target_root: Path, entry: str) -> None:
@@ -849,8 +892,10 @@ def _maybe_seed_file(
     existed = path.exists()
     current = _read_text(path)
     default = _asset_text(relative_path)
+    _, current_body = split_frontmatter(current)
+    _, default_body = split_frontmatter(default)
 
-    if existed and not force_seed and current.rstrip() != default.rstrip():
+    if existed and not force_seed and current_body.rstrip() != default_body.rstrip():
         result.skipped.append(f"{normalize_path(relative_path)} (customized)")
         return
 

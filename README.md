@@ -2,6 +2,28 @@
 
 `runtime-memory-kit`은 코드베이스의 runtime surface를 문서화하고 drift를 점검하기 위한 설정 중심 툴킷이다.
 
+## What This Repository Actually Gives You
+
+이 레포는 agent memory를 software repo에 붙일 때 필요한 최소 operating model을 file-first로 제공한다.
+
+- `raw/*`
+  - immutable input과 provenance lane
+- `docs/flows/runtime/*`
+  - 현재 clone/branch의 executable truth
+- `docs/knowledge/*`
+  - product / algorithm / experiment / decision synthesis
+- `CLAUDE.md` / `AGENTS.md` + skill layer
+  - mixed-agent read-order와 update rule
+
+즉 이 레포의 핵심은 단순 scaffold가 아니라:
+
+- `rmem gate`
+- `rmem knowledge-lint`
+- `rmem knowledge-search`
+- `rmem bootstrap-assess`
+
+를 같이 제공해서 LLM과 사람이 giant scratchpad 없이 같은 구조를 유지하게 하는 데 있다.
+
 ## 목표
 
 - 프로젝트별 `flow_overview`, `runtime/current_runtime`, `flows/*`, `entities/*` 같은 문서 구조를 빠르게 부트스트랩한다.
@@ -49,6 +71,7 @@ rmem agent-init --list-stacks
 rmem agent-init --target /path/to/project --stack codex-first
 rmem knowledge-verify --target /path/to/project/docs/knowledge
 rmem knowledge-lint --target /path/to/project/docs/knowledge
+rmem knowledge-search --target /path/to/project/docs/knowledge --query "primary flow"
 cd /path/to/project
 rmem discover --mode full --write-inventory
 rmem scaffold --feature-id purchase_checkout --register
@@ -114,6 +137,13 @@ rmem verify --mode full
 - default 상태인 `decisions/primary_flow_before_lab.md`, `decisions/single_canon_with_thin_bridges.md`
 - `log.md`의 bootstrap assessment entry
 
+starter durable note에는 기본 metadata가 같이 들어간다.
+
+- `status`
+- `last_confirmed_at`
+- `sources`
+- 필요할 때 `superseded_by`
+
 선택적으로 `rmem init --with-agent-stack` 또는 `rmem agent-init --target ...`를 쓰면 built-in agent memory starter도 만들 수 있다.
 
 - `claude-first`
@@ -169,11 +199,28 @@ companion knowledge wiki가 `current_focus.md` giant note로 무너지지 않았
 ```bash
 rmem knowledge-lint --target docs/knowledge
 rmem knowledge-lint --target ~/vaults/my-project-wiki
+rmem knowledge-lint --target docs/knowledge --stale-days 60
 ```
 
 - `current_focus.md` 줄 수가 과도한지 본다.
 - durable `areas/*`, `decisions/*`, `experiments/*` 승격이 안 된 상태를 경고한다.
+- durable note의 `status`, `last_confirmed_at`, `sources`, `superseded_by` metadata를 점검한다.
+- orphan note, superseded note 참조, stale active note, 오래 방치된 raw inbox note를 같이 본다.
 - runtime gate와 달리 hard same-changeset blocker가 아니라 운영 lint로 쓴다.
+
+### `rmem knowledge-search`
+
+knowledge wiki를 로컬 markdown 기준으로 가볍게 검색한다.
+
+```bash
+rmem knowledge-search --target docs/knowledge --query "primary flow"
+rmem knowledge-search --target docs/knowledge --query "review verdict" --kind decision --status active
+rmem knowledge-search --target docs/knowledge --query "market brief" --include-raw
+```
+
+- graph DB나 embedding 인프라를 기본 전제로 하지 않는다.
+- title, heading, body hit와 `status`, `current_focus`, `index` reference를 함께 점수화한다.
+- `--include-raw`를 주면 `raw/sources/*`도 같이 검색한다.
 
 ### `rmem bootstrap-assess`
 
@@ -218,6 +265,7 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 
 이 companion wiki는 product, algorithm, experiment, user intent 같은 누적형 지식을 담는 층이다.
 `rmem gate`는 이 레이어를 same-changeset 차단 대상으로 보지 않는다.
+starter durable note에는 기본 metadata가 자동으로 심어진다.
 
 ### `rmem source-init`
 
@@ -321,6 +369,10 @@ rmem gate --paths \
   - unknown repo에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 onboarding layer
 - raw source library
   - immutable input, attachment, provenance staging을 위한 optional bootstrap layer
+- knowledge metadata
+  - durable note의 status / last_confirmed_at / sources / superseded_by discipline
+- knowledge search
+  - file-first local query layer. graph DB 없이 note title/body/status/current_focus/index를 같이 검색한다.
 
 ## 현재 포함 범위
 
@@ -330,6 +382,8 @@ rmem gate --paths \
 - runtime doc structure verification
 - flow/entity scaffold generation
 - shared runtime doc sync gate (`rmem gate`)
+- knowledge note metadata + staleness/orphan lint
+- lightweight knowledge search (`rmem knowledge-search`)
 - React + Supabase용 기본 preset
 - mixed service용 generic-service preset
 
@@ -401,6 +455,7 @@ companion wiki는 매 쿼리마다 raw source를 다시 조합하는 대신, 이
 - product/algorithm reasoning을 runtime docs에 tuning diary처럼 누적하지 않는다.
 - same-changeset gate는 runtime docs에만 적용하고, companion wiki는 ingest/query/lint cadence로 관리한다.
 - `current_focus.md`는 짧은 dashboard로 유지하고, reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
+- durable `areas/*`, `decisions/*`, `experiments/*` note에는 `status`, `last_confirmed_at`, `sources` 같은 lightweight metadata를 둔다.
 - bootstrap 시 hub `product/*`, `algorithms/*`, starter `areas/*`, `decisions/*`, `experiments/*`를 같이 두고, 그 page를 첫 promotion target으로 쓴다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고, runtime required doc 계산은 `rmem gate`로 공용화한다.
 
@@ -432,7 +487,8 @@ Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion r
 4. product/algorithm/experiment 기억이 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki도 붙인다.
 5. source provenance가 중요하면 `rmem init --with-raw-sources` 또는 `rmem source-init`으로 raw source library도 붙인다.
 6. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
-7. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
+7. 필요하면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 living canon과 raw source를 탐색한다.
+8. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
 
 환경별 가이드는 아래 문서를 본다.
 

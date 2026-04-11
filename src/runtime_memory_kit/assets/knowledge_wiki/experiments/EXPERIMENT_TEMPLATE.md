@@ -1,3 +1,11 @@
+---
+kind: experiment
+status: active
+last_confirmed_at: YYYY-MM-DD
+sources:
+  - current_focus.md
+---
+
 # Experiment Template
 
 ## Problem

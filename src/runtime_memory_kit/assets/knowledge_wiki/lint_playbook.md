@@ -11,10 +11,14 @@
 - hub read-order가 현재 중요한 page를 가리키고 있는지
 - `experiments/*`에서 나온 promoted rule이 `areas/*`나 `decisions/*`에 반영됐는지
 - `decisions/*`가 revisit signal 없이 굳어 있는지
+- durable note의 `status`, `last_confirmed_at`, `sources`, `superseded_by` metadata가 맞는지
+- 오래 confirm되지 않은 active note가 없는지
+- superseded note를 active canon이 계속 가리키고 있지 않은지
 - `index.md`에 중요한 page가 빠져 있지 않은지
 - `current_focus.md`의 질문이 오래됐는데 관련 area가 업데이트되지 않았는지
 - branch-local current runtime truth가 knowledge wiki에 중복 복사되고 있지 않은지
 - legacy scratchpad가 primary write target처럼 다시 쓰이고 있지 않은지
+- raw inbox가 오래 방치되지 않았는지
 
 ## Suggested Cadence
 
@@ -27,3 +31,4 @@
 ## Output
 
 - 필요한 page를 수정하고 `log.md`에 lint pass 결과를 짧게 남긴다.
+- 필요하면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 관련 active note를 먼저 찾는다.

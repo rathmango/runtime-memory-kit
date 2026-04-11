@@ -1,3 +1,12 @@
+---
+kind: area
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - repo docs/flows/runtime/current_runtime.md
+  - experiments/2026-04-11_queue_first_scope.md
+---
+
 # Area: operator loop
 
 ## Why This Page Exists

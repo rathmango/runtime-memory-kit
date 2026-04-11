@@ -1,3 +1,11 @@
+---
+kind: area
+status: active
+last_confirmed_at: 2026-04-11
+sources:
+  - repo docs/flows/runtime/current_runtime.md
+---
+
 # System Contract
 
 ## Purpose

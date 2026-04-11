@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from importlib.resources import files
 from pathlib import Path
 from typing import Iterable, Optional
+
+from runtime_memory_kit.knowledge_notes import compose_note, read_text, split_frontmatter
 
 
 @dataclass
@@ -14,6 +17,60 @@ class InitResult:
 
 
 ASSETS_ROOT = files("runtime_memory_kit") / "assets"
+
+STARTER_METADATA_ORDER = ("kind", "status", "last_confirmed_at", "sources", "superseded_by")
+STARTER_KNOWLEDGE_METADATA: dict[str, dict[str, object]] = {
+    "areas/project_loop.md": {
+        "kind": "area",
+        "status": "active",
+        "sources": ["repo docs/flows/flow_overview.md", "repo docs/flows/runtime/current_runtime.md"],
+    },
+    "areas/production_surface.md": {
+        "kind": "area",
+        "status": "active",
+        "sources": ["repo docs/flows/runtime/current_runtime.md"],
+    },
+    "areas/system_contract.md": {
+        "kind": "area",
+        "status": "active",
+        "sources": ["repo docs/flows/runtime/current_runtime.md"],
+    },
+    "areas/agent_operating_model.md": {
+        "kind": "area",
+        "status": "active",
+        "sources": ["repo docs/agent_overview.md", "CLAUDE.md", "AGENTS.md"],
+    },
+    "areas/legacy_deep_notes.md": {
+        "kind": "area",
+        "status": "active",
+        "sources": ["current_focus.md", "log.md"],
+    },
+    "decisions/repo_runtime_vs_shared_knowledge.md": {
+        "kind": "decision",
+        "status": "active",
+        "sources": ["runtime_bridge.md", "repo docs/flows/runtime/current_runtime.md"],
+    },
+    "decisions/primary_flow_before_lab.md": {
+        "kind": "decision",
+        "status": "active",
+        "sources": ["bootstrap_assessment.md", "areas/production_surface.md"],
+    },
+    "decisions/single_canon_with_thin_bridges.md": {
+        "kind": "decision",
+        "status": "active",
+        "sources": ["areas/agent_operating_model.md", "repo docs/agent_overview.md"],
+    },
+    "experiments/knowledge_wiki_bootstrap.md": {
+        "kind": "experiment",
+        "status": "active",
+        "sources": ["index.md", "current_focus.md"],
+    },
+    "experiments/agent_stack_bootstrap.md": {
+        "kind": "experiment",
+        "status": "active",
+        "sources": ["areas/agent_operating_model.md", "repo docs/agent_overview.md"],
+    },
+}
 
 
 def available_presets() -> list[str]:
@@ -84,6 +141,41 @@ def copy_raw_sources_assets(target_root: Path, force: bool) -> InitResult:
 
 def copy_agent_stack_assets(target_root: Path, stack: str, force: bool) -> InitResult:
     return copy_asset_bundle(target_root=target_root, bundle_name=Path("agent_stacks") / stack, force=force)
+
+
+def _ordered_metadata(metadata: dict[str, object]) -> dict[str, object]:
+    ordered: dict[str, object] = {}
+    for key in STARTER_METADATA_ORDER:
+        if key in metadata and metadata[key]:
+            ordered[key] = metadata[key]
+    for key, value in metadata.items():
+        if key not in ordered and value:
+            ordered[key] = value
+    return ordered
+
+
+def hydrate_knowledge_metadata(target_root: Path, touched_paths: list[str]) -> None:
+    today = date.today().isoformat()
+    for raw_path in touched_paths:
+        path = Path(raw_path)
+        try:
+            relative_path = path.relative_to(target_root).as_posix()
+        except ValueError:
+            relative_path = raw_path
+
+        metadata_seed = STARTER_KNOWLEDGE_METADATA.get(relative_path)
+        if not metadata_seed:
+            continue
+
+        path = target_root / relative_path
+        current = read_text(path)
+        existing_metadata, body = split_frontmatter(current)
+        if existing_metadata:
+            continue
+
+        metadata = dict(metadata_seed)
+        metadata["last_confirmed_at"] = today
+        path.write_text(compose_note(body, _ordered_metadata(metadata)), encoding="utf-8")
 
 
 def write_preset_config(target_root: Path, preset: str, force: bool, result: InitResult) -> None:
@@ -158,7 +250,9 @@ def run_init(
     write_preset_config(target_root, preset=preset, force=force, result=result)
     if with_knowledge_wiki:
         knowledge_root = target_root / "docs" / "knowledge"
-        merge_init_results(result, copy_knowledge_wiki_assets(knowledge_root, force=force))
+        knowledge_result = copy_knowledge_wiki_assets(knowledge_root, force=force)
+        hydrate_knowledge_metadata(knowledge_root, knowledge_result.created + knowledge_result.overwritten)
+        merge_init_results(result, knowledge_result)
     if with_raw_sources:
         raw_root = target_root / "raw"
         merge_init_results(result, copy_raw_sources_assets(raw_root, force=force))
@@ -183,6 +277,7 @@ def run_knowledge_init(target: str, force: bool = False) -> tuple[int, str]:
     target_root = Path(target).expanduser().resolve()
     target_root.mkdir(parents=True, exist_ok=True)
     result = copy_knowledge_wiki_assets(target_root, force=force)
+    hydrate_knowledge_metadata(target_root, result.created + result.overwritten)
     return 0, format_init_output(
         "knowledge wiki init",
         target_root,
