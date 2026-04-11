@@ -67,8 +67,8 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 5. unknown repo면 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`를 실행한다.
 6. `rmem init --with-agent-stack --agent-stack codex-first` 또는 `rmem agent-init --stack codex-first`로 starter를 붙인다.
 7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
-8. wrapper, hook, CI에서 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
-9. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
+8. commit / push / deploy / migration wrapper, hook, CI에서 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
+9. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같은 wrapper에 붙인다.
 10. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
@@ -90,6 +90,27 @@ rmem gate --paths \
   docs/flows/runtime/flows/local_console_shell.md
 rmem closeout check --target docs/knowledge --paths web/src/app/page.tsx api/main.py --require-delivery-status implemented_local
 ```
+
+## 권장 Closeout Wrapper Pattern
+
+generic wrapper는 note path를 직접 알지 않아도 되게 `mark --paths`를 기준으로 잡는 편이 좋다.
+
+```bash
+# commit
+rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+git commit ...
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+
+# push
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+git push origin main
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+```
+
+- deploy / migration도 같은 패턴으로 붙인다.
+- deploy / migration pre-check의 최소 `delivery_status`는 보통 `implemented_local`이면 충분하다.
+- `mark`는 성공 직후 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다. 이 후속 docs-sync commit 여부는 project integration layer가 결정한다.
 
 ## Important Boundaries
 

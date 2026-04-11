@@ -26,6 +26,8 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 - `raw/*`는 immutable source input과 attachment provenance lane을 맡는다.
 - durable knowledge note는 `status`, `last_confirmed_at`, `sources` metadata를 가진다.
 - important experiment/change slice는 `rmem closeout open`으로 기록하고, note 안 delivery metadata로 local / committed / pushed / deployed / migrated 여부를 구분할 수 있다.
+- generic wrapper는 `rmem closeout check --paths ...`와 `rmem closeout mark --paths ...`를 쓰는 편이 좋다. wrapper가 note path를 직접 저장하지 않아도 되기 때문이다.
+- post-success `mark`는 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다.
 - `docs/knowledge/bootstrap_assessment.md`는 unknown repo onboarding에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 note다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고 runtime required doc 계산은 `rmem gate`에 맡긴다.
 - 이 fixture는 claude-first starter를 커밋해 둔 예제이고, codex-first는 `rmem agent-init --stack codex-first`로 같은 원리를 적용할 수 있다.

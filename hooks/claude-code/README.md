@@ -18,8 +18,8 @@ mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 �
 - agent layer가 아직 없다면 `rmem agent-init --target .`으로 minimal memory starter를 붙일 수 있다.
 - `rmem init`으로 `docs/flows/runtime/*` 세트를 만든다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki를 붙인다.
-- push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-- important change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout check`도 같이 호출한다.
+- commit / push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+- important change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout open/check/mark`를 같이 호출한다.
 
 ### Claude Code + Codex
 
@@ -34,6 +34,25 @@ mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 �
 rmem gate --paths <changed-paths...>
 rmem closeout check --target docs/knowledge --paths <changed-paths...>
 ```
+
+권장 wrapper 패턴:
+
+```bash
+# commit
+rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+git commit ...
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+
+# push
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+git push origin main
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+```
+
+- `mark --paths`를 쓰면 generic wrapper가 note path를 몰라도 된다.
+- deploy / migration도 같은 패턴으로 붙인다.
+- `mark`는 성공 직후 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다.
 
 예시:
 
@@ -53,7 +72,7 @@ rmem gate --paths \
 - 반복 절차는 `.claude/skills/*`에 둔다.
 - 역할 playbook은 `.claude/agents/*`에 둔다.
 - runtime doc sync 판정은 hook 안에 하드코딩하지 말고 `rmem gate`에 위임한다.
-- important change/finding 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가한다.
+- important change/finding 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가하고, raw `git commit`보다 wrapper path를 우선한다.
 - knowledge wiki giant note drift는 `rmem knowledge-verify`, `rmem knowledge-lint`로 운영 점검한다.
 - 전체 stale audit는 자동 hook이 아니라 `rmem verify --mode full`로 주기적으로 돈다.
 

@@ -44,3 +44,5 @@
 - runtime truth는 repo docs에 둔다.
 - knowledge wiki는 branch-local current runtime mirror가 아니라 durable synthesis다.
 - same-changeset hard gate는 runtime docs에 적용하고, knowledge wiki는 ingest/query/lint cadence로 운영한다.
+- generic commit / push / deploy / migration wrapper는 보통 `rmem closeout check --paths ...`와 `rmem closeout mark --paths ...`를 쓴다. `mark --paths`는 wrapper가 note path를 몰라도 되게 해준다.
+- post-success `mark`는 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다.

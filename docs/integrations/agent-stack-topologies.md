@@ -19,6 +19,7 @@ agent / skill / rule / runtime / knowledge 레이어를 어떻게 나누는지 �
 | procedure canon | 반복 절차 / runbook | `.claude/skills/*`, `.agents/skills/*`, `docs/runbooks/*` |
 | runtime canon | 현재 clone/branch executable truth | `docs/flows/runtime/*` |
 | companion knowledge wiki | durable product / algorithm / experiment / decision synthesis | `docs/knowledge/*` 또는 external shared wiki root |
+| optional closeout lifecycle | 중요한 change/finding과 local/commit/push/deploy/migration trace | `experiments/*` + `rmem closeout` |
 | thin bridges / reminders | 다른 tool이 같은 정본을 읽게 하는 얇은 연결 | `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*` |
 | hard gate | same-changeset runtime doc sync 검사 | `rmem gate` |
 
@@ -73,8 +74,9 @@ agent / skill / rule / runtime / knowledge 레이어를 어떻게 나누는지 �
 5. unknown repo면 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`로 proposed knowledge root / canon / primary flow를 먼저 만든다.
 6. Claude-first 또는 Codex-first starter가 필요하면 assessment proposal을 보고 `rmem init --with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 사용한다.
 7. wrapper, hook, CI가 모두 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
-8. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
-9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+8. 중요한 change/finding lifecycle까지 추적할 프로젝트면 commit / push / deploy / migration wrapper에 `rmem closeout open/check/mark`를 붙인다. generic wrapper는 `mark --paths`를 기준으로 두는 편이 좋다.
+9. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
+10. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## Related Docs
 

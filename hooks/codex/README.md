@@ -14,7 +14,7 @@ mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 �
 1. bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/config.toml` 최소 브리지를 붙인다.
 2. agent layer가 아직 없다면 `rmem agent-init --target . --stack codex-first`로 memory read-order를 붙인다.
 3. Codex hook이나 wrapper script에서 `rmem gate`를 호출한다.
-4. important change/finding 기록까지 강제하고 싶으면 `rmem closeout check`와 `rmem closeout mark`를 같이 붙인다.
+4. important change/finding 기록까지 강제하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
 5. knowledge wiki를 같이 쓰면 `rmem knowledge-verify`, `rmem knowledge-lint`도 cadence에 넣는다.
 6. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
 
@@ -27,6 +27,25 @@ important change closeout을 강제하고 싶다면 같은 path 집합으로 `rm
 rmem gate --paths <changed-paths...>
 rmem closeout check --target docs/knowledge --paths <changed-paths...>
 ```
+
+권장 wrapper 패턴:
+
+```bash
+# commit
+rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+git commit ...
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+
+# push
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+git push origin main
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+```
+
+- `mark --paths`를 쓰면 generic wrapper가 note path를 직접 알 필요가 없다.
+- deploy / migration도 같은 패턴으로 붙인다.
+- `mark`는 성공 직후 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다.
 
 예시:
 
@@ -55,7 +74,7 @@ rmem gate --paths \
 - hook은 `rmem` CLI만 호출하고, project-specific rule을 재하드코딩하지 않는다.
 - mandatory doc 계산은 `update_map.json`이 맡고, hook은 실행 순서만 강제한다.
 - raw push / deploy / migration 차단은 Codex rule 또는 wrapper script가 맡고, runtime doc sync 판정은 `rmem gate`가 맡는다.
-- important change 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가한다.
+- important change 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가하고, raw `git commit`보다 wrapper path를 우선한다.
 - operation note, journal, deploy wrapper는 이 레포가 아니라 project integration layer에서 처리한다.
 
 ## Mixed Service 권장 패턴

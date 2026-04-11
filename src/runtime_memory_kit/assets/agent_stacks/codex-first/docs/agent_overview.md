@@ -49,4 +49,6 @@
 - knowledge wiki는 branch-local current runtime mirror가 아니라 durable synthesis다.
 - same-changeset hard gate는 runtime docs에 적용하고, knowledge wiki는 ingest/query/lint cadence로 운영한다.
 - 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 knowledge wiki의 `experiments/*` closeout note와 `rmem closeout`을 같이 쓴다.
+- generic commit / push / deploy / migration wrapper는 보통 `rmem closeout check --paths ...`와 `rmem closeout mark --paths ...`를 쓴다. `mark --paths`는 wrapper가 note path를 몰라도 되게 해준다.
+- post-success `mark`는 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다.
 - unknown repo onboarding에서는 `rmem bootstrap-assess`로 proposed knowledge root / canon / primary flow를 먼저 만든다.

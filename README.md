@@ -385,7 +385,7 @@ rmem closeout check \
 
 rmem closeout mark \
   --target docs/knowledge \
-  --note experiments/2026-04-11_cache-restore-fix.md \
+  --paths web/src/app/page.tsx api/main.py \
   --delivery-status committed \
   --commit HEAD
 ```
@@ -398,6 +398,29 @@ rmem closeout mark \
   - commit / push / deploy / migration wrapper나 hook에서 "기록이 있는지"를 검사한다.
 - `mark`
   - 같은 note 안에서 `delivery_status`, `deployment_status`, `migration_status`를 전이시킨다.
+  - `--paths`를 쓰면 generic wrapper가 note path를 몰라도 matching closeout note를 자동 갱신할 수 있다.
+
+권장 lifecycle wrapper 패턴은 아래와 같다.
+
+- commit wrapper
+  - pre: `rmem gate --paths <changed-paths...>`
+  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD`
+- push wrapper
+  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed`
+  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main`
+- deploy wrapper
+  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --deployment-status deployed --deployment <deployment-id>`
+- migration wrapper
+  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --migration-status applied --migration <migration-id>`
+
+운영상 주의할 점도 있다.
+
+- `open`은 보통 local implementation 시점에 note를 만들고 `delivery_status=implemented_local`로 시작한다.
+- `mark`는 성공한 commit / push / deploy / migration 직후 같은 note를 다시 수정하므로, wrapper 실행 뒤 working tree에 closeout note가 modified 상태로 남을 수 있다.
+- 즉 lifecycle metadata까지 repo history에 남기고 싶으면 그 후속 docs-sync commit 정책을 프로젝트 쪽에서 따로 정해야 한다. `runtime-memory-kit` core는 status 기록 명령만 제공하고, 그 후속 commit/push 정책은 integration layer가 맡는다.
 
 ## 파일 역할
 

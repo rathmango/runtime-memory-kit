@@ -61,6 +61,8 @@ code-affecting experiment나 important closeout slice에는 아래 optional meta
   - `unknown`, `not_needed`, `pending`, `deployed`
 - `migration_status`
   - `unknown`, `not_needed`, `pending`, `applied`
+- `delivery_updated_at`
+  - 마지막 lifecycle transition을 기록한 시각
 - `change_paths`
   - 이 closeout이 어떤 code/doc path와 연결되는지
 - `commits`, `pushes`, `deployments`, `migrations`
@@ -81,7 +83,7 @@ code-affecting experiment나 important closeout slice에는 아래 optional meta
 3. durable note의 `status`, `last_confirmed_at`, `sources` metadata를 함께 갱신한다.
 4. 필요하면 새 `experiments/*` note를 만든다.
 5. 중요한 runtime/product/algorithm change면 `experiments/*` note를 closeout record로 쓰고 delivery metadata를 남긴다.
-6. commit / push / deploy / migration 같은 release step이 일어나면 같은 note에 lifecycle status를 갱신한다.
+6. commit / push / deploy / migration 같은 release step이 일어나면 같은 note에 lifecycle status를 갱신한다. generic wrapper는 보통 `rmem closeout mark --paths <changed-paths...>`를 쓴다.
 7. 중요한 변화를 `log.md`에 남긴다.
 8. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
 9. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
@@ -97,3 +99,4 @@ code-affecting experiment나 important closeout slice에는 아래 optional meta
 - decision이 바뀌었는데 예전 page를 그대로 방치하는 것
 - experiment 결과가 durable rule로 승격됐는데 `areas/*`에 반영하지 않는 것
 - hub 없이 page를 계속 추가해 읽기 순서가 사라지는 것
+- post-success `mark`가 closeout note를 다시 수정한다는 점을 무시하고 wrapper 운영 정책을 세우지 않는 것

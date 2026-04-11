@@ -5,6 +5,7 @@ status: active
 # delivery_status: implemented_local
 # deployment_status: pending
 # migration_status: pending
+# delivery_updated_at: 2026-04-11T12:34:56+09:00
 last_confirmed_at: YYYY-MM-DD
 sources:
   - current_focus.md

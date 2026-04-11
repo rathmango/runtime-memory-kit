@@ -188,6 +188,7 @@ code-affecting experiment나 important closeout slice에는 optional delivery me
 - `delivery_status`
 - `deployment_status`
 - `migration_status`
+- `delivery_updated_at`
 - `change_paths`
 - `commits`, `pushes`, `deployments`, `migrations`
 
@@ -208,6 +209,8 @@ code-affecting experiment나 important closeout slice에는 optional delivery me
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고, runtime required doc 계산은 `rmem gate`에 모은다.
 - 큰 실험이나 중요한 판단 변경이 있으면 `areas/*`, `decisions/*`, `experiments/*`를 갱신하고 `log.md`에 남긴다.
 - 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 commit/push/deploy/migration wrapper와 같이 쓴다.
+- generic wrapper는 note path를 모르기 쉽기 때문에 post-success 갱신은 `rmem closeout mark --paths <changed-paths...>`를 기준으로 두는 편이 좋다.
+- post-success `mark`는 closeout note를 다시 쓰므로, working tree에 그 note가 modified 상태로 남을 수 있다. 이 후속 docs-sync commit/push 정책은 project integration layer가 맡는다.
 - runtime behavior가 바뀌었다면 companion wiki만 고치지 말고 runtime docs도 함께 갱신한다.
 - 필요하면 `rmem knowledge-verify --target <wiki-root>`로 기본 구조와 starter page 존재 여부를 먼저 확인한다.
 - 필요하면 `rmem knowledge-lint --target <wiki-root>`로 giant current_focus / missing promotion 상태를 점검한다.

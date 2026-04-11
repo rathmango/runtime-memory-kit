@@ -40,8 +40,8 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - `rmem init`으로 runtime memory 세트를 생성한다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki`나 `rmem knowledge-init`으로 companion wiki를 붙인다.
 - unknown repo면 `rmem bootstrap-assess --repo-root . --target <wiki-root>`를 먼저 돌려 knowledge root / primary flow / canon proposal을 만든다.
-- push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-- 중요한 change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout check`도 같이 호출한다.
+- commit / push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+- 중요한 change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout open/check/mark`를 같이 호출한다.
 
 ### 2. Codex only
 
@@ -74,7 +74,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 
 - changed path 집합을 `rmem gate`에 넘겨 same-changeset runtime doc sync를 검사
 - periodic full coverage / stale audit
-- wrapper script 수준의 push / deploy / migration 차단
+- wrapper script 수준의 commit / push / deploy / migration 차단
 
 ### 자동으로 두지 않는 것이 좋은 것
 
@@ -93,8 +93,8 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 6. agent layer starter가 필요하면 assessment proposal을 보고 `rmem agent-init --target .` 또는 `rmem init --with-agent-stack`을 추가한다.
 7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 lint cadence에 넣는다.
 8. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
-9. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-10. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
+9. commit / push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+10. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같은 wrapper에 붙인다.
 11. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
@@ -119,6 +119,27 @@ rmem closeout check --target docs/knowledge --paths web/src/app/page.tsx api/mai
 rmem discover --mode full --write-inventory
 rmem verify --mode full
 ```
+
+## 권장 Closeout Wrapper Pattern
+
+generic wrapper가 note path를 직접 저장하지 않게 하려면 `mark --paths`를 기준으로 구성한다.
+
+```bash
+# commit
+rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+git commit ...
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+
+# push
+rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+git push origin main
+rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+```
+
+- deploy / migration도 같은 패턴으로 붙인다.
+- deploy / migration pre-check의 최소 `delivery_status`는 보통 `implemented_local`이면 충분하다.
+- `mark`는 성공 직후 closeout note를 다시 쓰므로 working tree에 note가 modified 상태로 남을 수 있다. 이 후속 docs-sync commit 여부는 project integration layer가 결정한다.
 
 ## Companion Wiki Rule
 
