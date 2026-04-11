@@ -1,0 +1,72 @@
+prefix_rule(
+    pattern = ["git", "restore"],
+    decision = "forbidden",
+    justification = "Ask the user before reverting tracked files.",
+    match = [
+        "git restore src/app.tsx",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", "--"],
+    decision = "forbidden",
+    justification = "Ask the user before reverting tracked files.",
+    match = [
+        "git checkout -- src/app.tsx",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Before pushing, confirm runtime docs and companion knowledge are current for this repo.",
+    match = [
+        "git push",
+        "git push origin main",
+    ],
+)
+
+prefix_rule(
+    pattern = ["railway", "up"],
+    decision = "prompt",
+    justification = "Before deploying, run the project's runtime preflight or wrapper and confirm docs are current.",
+    match = [
+        "railway up",
+    ],
+)
+
+prefix_rule(
+    pattern = ["railway", "redeploy"],
+    decision = "prompt",
+    justification = "Before redeploying, run the project's runtime preflight or wrapper and confirm docs are current.",
+    match = [
+        "railway redeploy",
+    ],
+)
+
+prefix_rule(
+    pattern = ["railway", "restart"],
+    decision = "prompt",
+    justification = "Before restarting, confirm the runtime change or recovery intent and keep docs in sync.",
+    match = [
+        "railway restart",
+    ],
+)
+
+prefix_rule(
+    pattern = ["supabase", "db", "push"],
+    decision = "prompt",
+    justification = "Database pushes require explicit intent and runtime/doc sync when behavior changes.",
+    match = [
+        "supabase db push",
+    ],
+)
+
+prefix_rule(
+    pattern = ["psql"],
+    decision = "prompt",
+    justification = "Direct SQL execution requires explicit intent and runtime/doc sync when behavior changes.",
+    match = [
+        "psql \"$DATABASE_URL\" -f supabase/migrations/20260411120000_example.sql",
+    ],
+)

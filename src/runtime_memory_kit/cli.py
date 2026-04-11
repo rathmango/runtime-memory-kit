@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument(
         "--with-agent-stack",
         action="store_true",
-        help="기본 claude-first agent memory starter도 같이 만든다.",
+        help="built-in agent memory starter도 같이 만든다.",
     )
     init_parser.add_argument(
         "--agent-stack",
@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     agent_init_parser = subparsers.add_parser(
         "agent-init",
-        help="claude-first agent memory starter를 프로젝트에 만든다.",
+        help="built-in agent memory starter를 프로젝트에 만든다.",
     )
     agent_init_parser.add_argument("--target", default=".", help="프로젝트 루트")
     agent_init_parser.add_argument("--stack", default="claude-first", help="agent stack 이름")

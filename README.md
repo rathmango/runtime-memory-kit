@@ -26,6 +26,8 @@ pip install -e .
 
 rmem init --list-presets
 rmem init --target /path/to/project --preset react-supabase --with-knowledge-wiki --with-agent-stack
+rmem agent-init --list-stacks
+rmem agent-init --target /path/to/project --stack codex-first
 rmem knowledge-verify --target /path/to/project/docs/knowledge
 rmem knowledge-lint --target /path/to/project/docs/knowledge
 cd /path/to/project
@@ -78,14 +80,24 @@ rmem verify --mode full
 - `docs/knowledge/experiments/knowledge_wiki_bootstrap.md`
 - `docs/knowledge/experiments/agent_stack_bootstrap.md`
 
-선택적으로 `rmem init --with-agent-stack` 또는 `rmem agent-init --target ...`를 쓰면 아래 claude-first agent memory starter도 만들 수 있다.
+선택적으로 `rmem init --with-agent-stack` 또는 `rmem agent-init --target ...`를 쓰면 built-in agent memory starter도 만들 수 있다.
 
-- `CLAUDE.md`
-- `AGENTS.md`
-- `docs/agent_overview.md`
-- `.claude/skills/runtime-memory.md`
-- `.claude/skills/knowledge-memory.md`
-- `.cursor/rules/runtime-memory.mdc`
+- `claude-first`
+  - `CLAUDE.md`
+  - `AGENTS.md`
+  - `docs/agent_overview.md`
+  - `.claude/skills/runtime-memory.md`
+  - `.claude/skills/knowledge-memory.md`
+  - `.cursor/rules/runtime-memory.mdc`
+- `codex-first`
+  - `AGENTS.md`
+  - `CLAUDE.md`
+  - `docs/agent_overview.md`
+  - `.agents/skills/runtime-memory/SKILL.md`
+  - `.agents/skills/knowledge-memory/SKILL.md`
+  - `.codex/config.toml`
+  - `.codex/rules/project.rules`
+  - `.cursor/rules/runtime-memory.mdc`
 
 ## CLI
 
@@ -98,6 +110,7 @@ rmem init --list-presets
 rmem init --target . --preset react-supabase
 rmem init --target . --preset generic-service
 rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack --agent-stack codex-first
 ```
 
 `generic-service` preset은 mixed service / polyglot repo에서 시작점으로 쓰는 broad bootstrap이다.
@@ -106,8 +119,9 @@ rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent
 `--with-knowledge-wiki`는 repo 안 `docs/knowledge/*`에 companion wiki skeleton도 같이 만든다.
 repo 밖 Obsidian vault나 별도 knowledge repo에 둘 거면 `rmem knowledge-init --target /path/to/wiki-root`를 따로 호출하면 된다.
 
-`--with-agent-stack`은 claude-first memory starter를 같이 만든다.
-이미 풍부한 `CLAUDE.md`, `.claude/*`, `AGENTS.md` 레이어가 있는 프로젝트라면 보통은 `agent-init` 결과를 그대로 덮어쓰기보다 memory section만 merge 하는 편이 낫다.
+`--with-agent-stack`은 built-in memory starter를 같이 만든다.
+기본값은 `claude-first`이고, `--agent-stack codex-first`를 주면 `AGENTS.md` canon 기반 starter를 만든다.
+이미 풍부한 agent 레이어가 있는 프로젝트라면 보통은 `agent-init` 결과를 그대로 덮어쓰기보다 memory section만 merge 하는 편이 낫다.
 
 ### `rmem knowledge-lint`
 
@@ -149,15 +163,17 @@ rmem knowledge-init --target ~/vaults/my-project-wiki
 
 ### `rmem agent-init`
 
-claude-first agent memory starter를 프로젝트에 만든다.
+built-in agent memory starter를 프로젝트에 만든다.
 
 ```bash
 rmem agent-init --target .
 rmem agent-init --target . --stack claude-first
+rmem agent-init --target . --stack codex-first
 rmem agent-init --list-stacks
 ```
 
-- `CLAUDE.md`, `AGENTS.md`, memory-focused `.claude/skills/*`, `docs/agent_overview.md`, Cursor reminder rule을 만든다.
+- stack별로 `CLAUDE.md` canon 또는 `AGENTS.md` canon에 맞는 starter를 만든다.
+- `claude-first`는 `.claude/skills/*`, `codex-first`는 `.agents/skills/*`와 `.codex/*`를 같이 만든다.
 - full project constitution을 대신하는 것이 아니라 runtime/knowledge memory starter를 빠르게 붙이는 용도다.
 - 이미 정본 agent 레이어가 있는 프로젝트면 필요한 section만 merge 하는 편이 안전하다.
 
@@ -228,7 +244,7 @@ rmem gate --paths \
 - companion knowledge wiki
   - product/algorithm/experiment/decision 같은 compounding knowledge를 위한 optional layer. runtime gate와는 별개로 운용한다.
 - agent memory starter
-  - claude-first 프로젝트가 runtime/knowledge read-order를 빠르게 붙일 수 있게 하는 optional bootstrap layer
+  - claude-first / codex-first 프로젝트가 runtime/knowledge read-order를 빠르게 붙일 수 있게 하는 optional bootstrap layer
 
 ## 현재 포함 범위
 
@@ -272,7 +288,7 @@ Next.js + FastAPI + worker 같은 mixed service에서는 아래 흐름을 권장
 
 1. `rmem init --target /path/to/project --preset generic-service`
 2. product/algorithm reasoning도 중요하면 `--with-knowledge-wiki`를 붙인다.
-3. claude-first stack이 필요하면 `--with-agent-stack` 또는 `rmem agent-init`을 붙인다.
+3. claude-first 또는 codex-first stack이 필요하면 `--with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 붙인다.
 4. broad scan root를 프로젝트의 실제 진입점 위주로 좁힌다.
 5. 코드 파일 외 runtime surface는 `surface_inventory.json`에 추가한다.
 6. `feature_registry.json`과 `update_map.json`으로 문서 요구사항을 고정한다.
@@ -318,18 +334,18 @@ repo에도 같은 내용을 두고 싶다면 one-way full mirror나 fallback cop
 
 ## Companion Integrations
 
-이 레포는 runtime memory와 runtime sync gate를 담당하고, 선택적으로 companion knowledge wiki와 claude-first agent memory starter도 제공한다.
+이 레포는 runtime memory와 runtime sync gate를 담당하고, 선택적으로 companion knowledge wiki와 built-in agent memory starter도 제공한다.
 Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion repo `rathmango/claude-codex-bridge-kit`가 맡는 쪽을 권장한다.
 
 - bridge kit: `CLAUDE.md`, `.claude/skills/*`, `AGENTS.md`, `.codex/`의 얇은 연결
 - runtime-memory-kit: `flow_overview`, `runtime/*`, `feature_registry`, `update_map`, `verification_registry`, `rmem gate`
 - companion knowledge wiki: `docs/knowledge/*` 또는 외부 wiki root의 schema/index/current_focus/log/templates
-- agent memory starter: optional `CLAUDE.md`, `.claude/skills/*`, `AGENTS.md`, `docs/agent_overview.md`, Cursor reminder rule
+- agent memory starter: optional `claude-first` / `codex-first` starter for top-level canon, skills, and reminder rules
 
 추천 조합은 아래와 같다.
 
 1. Claude 정본 프로젝트면 먼저 bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/` 최소 브리지를 붙인다.
-2. repo에 아무 agent layer가 없다면 `rmem agent-init --target .`으로 memory starter를 먼저 붙여도 된다.
+2. repo에 아무 agent layer가 없다면 `rmem agent-init --target . --stack <claude-first|codex-first>`로 memory starter를 먼저 붙여도 된다.
 3. 그 다음 이 레포의 `rmem gate`를 Codex / Claude Code / Cursor의 hook, wrapper script, pre-push gate에서 호출한다.
 4. product/algorithm/experiment 기억이 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki도 붙인다.
 5. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
@@ -338,6 +354,8 @@ Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion r
 환경별 가이드는 아래 문서를 본다.
 
 - `docs/integrations/agent-stack-topologies.md`
+- `docs/integrations/codex-first-agent-stack.md`
+- `docs/integrations/unknown-repo-onboarding.md`
 - `hooks/codex/README.md`
 - `hooks/claude-code/README.md`
 - `hooks/cursor/README.md`

@@ -121,6 +121,9 @@ rmem verify --mode full
 ## 같이 보면 좋은 문서
 
 - `README.md`
+- `docs/integrations/codex-first-agent-stack.md`
+- `docs/integrations/agent-stack-topologies.md`
+- `docs/integrations/unknown-repo-onboarding.md`
 - `hooks/codex/README.md`
 - `hooks/claude-code/README.md`
 - `hooks/cursor/README.md`

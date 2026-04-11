@@ -58,3 +58,10 @@ rmem gate --paths \
 - 이 레포는 full project constitution을 대신 생성하지 않는다.
 - 다만 `rmem agent-init`으로 runtime/knowledge memory starter는 제공할 수 있다.
 - Claude 정본을 Codex에도 그대로 읽게 붙이는 얇은 브리지는 companion repo가 맡고, 이 레포는 runtime 문서와 gate를 맡는다.
+
+## 같이 보면 좋은 문서
+
+- `docs/integrations/claude-first-agent-stack.md`
+- `docs/integrations/codex-first-agent-stack.md`
+- `docs/integrations/agent-stack-topologies.md`
+- `docs/integrations/unknown-repo-onboarding.md`

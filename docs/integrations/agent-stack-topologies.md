@@ -36,13 +36,11 @@ agent / skill / rule / runtime / knowledge 레이어를 어떻게 나누는지 �
 
 - top-level canon: `AGENTS.md`
 - thin bridge: `CLAUDE.md`
-- procedure canon: Codex-native repo convention 또는 `docs/runbooks/*`
+- procedure canon: `.agents/skills/*`, Codex-native repo convention, 또는 `docs/runbooks/*`
 - runtime/knowledge split: `docs/flows/runtime/*` + `docs/knowledge/*`
 - rule/reminder layer: Cursor rule이나 wrapper script는 `rmem gate` 호출 타이밍만 설명
 
-현재 `runtime-memory-kit`가 생성해 주는 built-in starter는 `claude-first`뿐이다.
-Codex-first 프로젝트에서는 `hooks/codex/README.md`와 이 문서를 기준으로
-`AGENTS.md` canon과 thin bridge를 수동으로 잡는 편이 안전하다.
+이 경우 `rmem agent-init --target . --stack codex-first`가 가장 직접적인 starter다.
 
 ## 3. Claude + Codex Hybrid
 
@@ -62,7 +60,7 @@ Codex-first 프로젝트에서는 `hooks/codex/README.md`와 이 문서를 기�
 ## What `rmem agent-init` Is And Is Not
 
 - `rmem agent-init`은 full constitution generator가 아니다.
-- 현재 제공하는 built-in stack은 `claude-first` memory starter다.
+- 현재 제공하는 built-in stack은 `claude-first`, `codex-first` memory starter다.
 - 이 starter는 policy/procedure/runtime/knowledge read-order를 빨리 붙이기 위한 scaffold다.
 - 이미 rich agent layer가 있으면 파일을 통째로 덮어쓰기보다 runtime/knowledge memory section만 merge 하는 편이 낫다.
 
@@ -72,7 +70,7 @@ Codex-first 프로젝트에서는 `hooks/codex/README.md`와 이 문서를 기�
 2. thin bridge를 만든다.
 3. `rmem init`으로 runtime memory 세트를 붙인다.
 4. 필요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki를 붙인다.
-5. Claude-first starter가 필요하면 `rmem init --with-agent-stack` 또는 `rmem agent-init`을 사용한다.
+5. Claude-first 또는 Codex-first starter가 필요하면 `rmem init --with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 사용한다.
 6. wrapper, hook, CI가 모두 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
 7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
 8. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
@@ -80,6 +78,8 @@ Codex-first 프로젝트에서는 `hooks/codex/README.md`와 이 문서를 기�
 ## Related Docs
 
 - `docs/integrations/claude-first-agent-stack.md`
+- `docs/integrations/codex-first-agent-stack.md`
+- `docs/integrations/unknown-repo-onboarding.md`
 - `docs/integrations/companion-knowledge-wiki.md`
 - `hooks/claude-code/README.md`
 - `hooks/codex/README.md`

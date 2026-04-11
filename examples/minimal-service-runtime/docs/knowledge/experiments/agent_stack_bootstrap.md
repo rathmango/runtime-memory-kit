@@ -10,7 +10,8 @@
 
 ## Change
 
-- claude-first agent memory starter를 추가한다.
+- built-in agent memory starter를 추가한다.
+- starter stack은 `claude-first`, `codex-first` 같은 top-level canon choice를 반영한다.
 - broader mixed-agent guidance에서는 `single canon + thin bridges` 원리를 기본값으로 둔다.
 - runtime truth는 repo runtime docs에, durable reasoning은 knowledge wiki에 남기게 한다.
 - Codex/Cursor integration은 `rmem gate`를 호출하는 얇은 패턴으로 유지한다.

@@ -22,6 +22,7 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 - `docs/flows/runtime/*`는 branch-local executable truth를 맡는다.
 - `docs/knowledge/*`는 product / operator-loop / experiment / decision synthesis를 맡는다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고 runtime required doc 계산은 `rmem gate`에 맡긴다.
+- 이 fixture는 claude-first starter를 커밋해 둔 예제이고, codex-first는 `rmem agent-init --stack codex-first`로 같은 원리를 적용할 수 있다.
 - 팀원이 각자 다른 clone/branch를 들고 있을 수 있으므로, `docs/knowledge/*`는 current runtime mirror가 아니라 durable reasoning lane으로 본다.
 - deploy wrapper, shared Obsidian, operation memory 같은 것은 core가 아니라 integration layer로 둔다.
 
