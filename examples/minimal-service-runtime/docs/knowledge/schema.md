@@ -68,12 +68,15 @@ durable note에는 최소한 아래 metadata를 둔다.
 5. 중요한 변화를 `log.md`에 남긴다.
 6. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
 7. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
+8. `runtime-memory.config.json` 의 `knowledge.legacy_roots`에 등록된 archive note는 current canon이 아니다. archive를 계속 덧붙여 키우지 말고 canon note로 승격한다.
+9. configured legacy archive note는 상단에 `Legacy archive`, `Read first`, `Current canon link`, `Do not append here` header를 유지한다.
 
 ## Anti-Patterns
 
 - runtime docs를 여기로 복사해서 두 군데서 정본처럼 유지하는 것
 - `current_focus.md`를 giant session note로 키우는 것
 - branch-local current runtime을 이 wiki에 live mirror하려는 것
+- configured legacy archive note를 current canon처럼 계속 덧붙이는 것
 - decision이 바뀌었는데 예전 page를 그대로 방치하는 것
 - experiment 결과가 durable rule로 승격됐는데 `areas/*`에 반영하지 않는 것
 - hub 없이 page를 계속 추가해 읽기 순서가 사라지는 것

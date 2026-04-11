@@ -211,12 +211,18 @@ companion knowledge wiki가 `current_focus.md` giant note로 무너지지 않았
 rmem knowledge-lint --target docs/knowledge
 rmem knowledge-lint --target ~/vaults/my-project-wiki
 rmem knowledge-lint --target docs/knowledge --stale-days 60
+rmem knowledge-lint --target docs/knowledge --legacy-root docs/history_archive
 ```
 
 - `current_focus.md` 줄 수가 과도한지 본다.
 - durable `areas/*`, `decisions/*`, `experiments/*` 승격이 안 된 상태를 경고한다.
 - durable note의 `status`, `last_confirmed_at`, `sources`, `superseded_by` metadata를 점검한다.
 - orphan note, superseded note 참조, stale active note, 오래 방치된 raw inbox note를 같이 본다.
+- repo config를 읽을 수 있으면 `runtime-memory.config.json` 의 `knowledge.legacy_roots`를 같이 검사한다.
+- configured legacy archive note는 `Legacy archive`, `Read first`, `Current canon link`, `Do not append here` header가 없으면 fail한다.
+- `Current canon link`는 현재 knowledge root 안 canon note를 실제로 가리켜야 한다.
+- `README`, template, operations log, generated note는 legacy archive lint 대상에서 기본 제외된다.
+- 필요하면 `--config`, `--repo-root`, `--legacy-root`로 config source와 검사 범위를 명시적으로 덮어쓸 수 있다.
 - runtime gate와 달리 hard same-changeset blocker가 아니라 운영 lint로 쓴다.
 
 ### `rmem knowledge-search`

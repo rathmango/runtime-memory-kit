@@ -25,4 +25,5 @@
 - 같은 내용을 여러 summary page에 복붙하지 않는다.
 - runtime change가 섞여 있으면 runtime docs를 별도 정본으로 같이 갱신한다.
 - legacy deep archive를 옮기는 중이면 `areas/legacy_deep_notes.md`에 먼저 migration map을 만든다.
+- note가 `knowledge.legacy_roots`에 등록된 archive root 아래에 있으면 그 note에 새 판단을 계속 append하지 말고, current canon note를 갱신한 뒤 archive header의 `Read first` / `Current canon link`만 유지한다.
 - 관련 note를 찾기 어렵다면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 먼저 living canon을 찾는다.

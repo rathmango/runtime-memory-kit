@@ -9,6 +9,9 @@
     "surface_inventory": "docs/flows/runtime/surface_inventory.json",
     "discovery_inventory": "docs/flows/runtime/discovery_inventory.json"
   },
+  "knowledge": {
+    "legacy_roots": []
+  },
   "discover": {
     "scan_roots": {
       "web_shells": {

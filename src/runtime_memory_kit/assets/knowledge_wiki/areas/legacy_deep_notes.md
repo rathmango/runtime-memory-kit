@@ -18,6 +18,12 @@
 3. 먼저 읽어야 할 promoted destination을 링크한다.
 4. 새 reasoning을 legacy note에 계속 붙이지 않는다.
 
+## When Lint Is Enabled
+
+- `runtime-memory.config.json` 의 `knowledge.legacy_roots`에 등록된 archive note는 `rmem knowledge-lint`가 상단 archive header를 검사한다.
+- required header는 `Legacy archive`, `Read first`, `Current canon link`, `Do not append here` 네 섹션이다.
+- `Current canon link`는 현재 knowledge root 안 canon note를 실제로 가리켜야 한다.
+
 ## Starter Rows
 
 - `legacy/current_intent.md`

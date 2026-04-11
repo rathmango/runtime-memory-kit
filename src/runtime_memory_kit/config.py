@@ -136,6 +136,15 @@ class ProjectConfig:
             merged["kind_labels"] = DEFAULT_KIND_LABELS
         return merged
 
+    @property
+    def knowledge(self) -> dict[str, Any]:
+        raw_knowledge = self.raw.get("knowledge", {})
+        if raw_knowledge is None:
+            return {}
+        if not isinstance(raw_knowledge, dict):
+            raise ValueError("runtime-memory.config.json 의 knowledge 는 object여야 합니다.")
+        return raw_knowledge
+
     def resolve(self, relative_path: str) -> Path:
         return self.repo_root / normalize_path(relative_path)
 

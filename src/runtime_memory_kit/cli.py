@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from runtime_memory_kit.bootstrap_assess import run_bootstrap_assess
-from runtime_memory_kit.config import load_project_config
+from runtime_memory_kit.config import find_config, load_project_config
 from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
 from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init, run_source_init
@@ -80,6 +81,14 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=21,
         help="raw inbox note 방치 경고 기준 일수",
+    )
+    knowledge_lint_parser.add_argument("--repo-root", help="config 를 읽을 repo root. 생략하면 cwd 기준으로 찾는다.")
+    knowledge_lint_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
+    knowledge_lint_parser.add_argument(
+        "--legacy-root",
+        action="append",
+        dest="legacy_roots",
+        help="legacy archive lint 대상 root/file. 지정하면 config 의 knowledge.legacy_roots 를 덮어쓴다.",
     )
 
     knowledge_verify_parser = subparsers.add_parser(
@@ -199,11 +208,23 @@ def main() -> int:
         return status
 
     if args.command == "knowledge-lint":
+        config = None
+        if args.config or args.repo_root:
+            config = load_project_config(repo_root=args.repo_root, config_path=args.config)
+        else:
+            try:
+                config_path = find_config(Path.cwd())
+            except ValueError:
+                config = None
+            else:
+                config = load_project_config(config_path=config_path.as_posix())
         status, output = run_knowledge_lint(
             target=args.target,
             focus_max_lines=args.focus_max_lines,
             stale_days=args.stale_days,
             inbox_max_days=args.inbox_max_days,
+            config=config,
+            legacy_roots=args.legacy_roots,
         )
         print(output)
         return status

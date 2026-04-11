@@ -38,6 +38,17 @@
         }
       }
     },
+    "knowledge": {
+      "type": "object",
+      "properties": {
+        "legacy_roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "verify": {
       "type": "object"
     }
