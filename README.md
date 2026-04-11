@@ -4,24 +4,15 @@
 
 ## Philosophy
 
-이 레포는 agent memory를 "채팅 로그를 길게 남기는 문제"가 아니라, 아래 네 층을 분리해 유지하는 문제로 본다.
+이 레포는 agent memory를 "대화를 길게 저장하는 문제"가 아니라, 소프트웨어 작업의 epistemic cost를 줄이는 문제로 본다.
 
-- `raw/*`
-  - immutable input과 provenance lane
-- `docs/flows/runtime/*`
-  - 현재 clone/branch에서 실제로 실행되는 truth
-- `docs/knowledge/*`
-  - product / algorithm / experiment / decision synthesis
-- `CLAUDE.md` / `AGENTS.md` + skill layer
-  - mixed-agent read-order와 update rule
+우리가 믿는 것은 이렇다.
 
-즉 철학은 이렇다.
-
-- memory는 scratchpad가 아니라 evolving truth와 provenance를 다뤄야 한다.
-- runtime truth와 knowledge synthesis는 같은 문서에 섞지 않는다.
-- unknown repo에서도 agent가 멈추지 않게 canon, knowledge root, primary flow를 먼저 제안해야 한다.
-- graph infrastructure 없이도 small-to-medium software repo에서 바로 붙을 수 있게 file-first로 유지한다.
-- runtime docs는 hard gate로, knowledge wiki는 ingest/query/lint cadence로 관리한다.
+- 중요한 지식은 세션, 모델, 툴이 바뀌어도 살아남아야 한다.
+- agent는 "지금 뭐가 사실 같아 보이는지"뿐 아니라 "왜 그렇게 믿는지"와 "언제 다시 확인해야 하는지"까지 남길 수 있어야 한다.
+- 현재 실행되는 truth와 시간이 지나며 축적되는 knowledge는 성질이 다르므로 같은 문서에 섞으면 둘 다 망가진다.
+- 좋은 memory system은 똑똑한 인프라보다 먼저, 사람이 diff로 읽고 수동으로 고칠 수 있을 만큼 단순해야 한다.
+- 처음 보는 repo에서 agent는 빈칸 앞에서 멈추지 말고, 먼저 working frame을 제안한 뒤 confidence가 낮은 지점만 좁게 물어봐야 한다.
 
 이 철학은 두 개의 공개된 reference에서 직접적인 영감을 받았다.
 
@@ -31,7 +22,13 @@
   - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
 
 하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다.
-software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, mixed-agent canon 규칙을 추가했고, graph engine 대신 markdown + JSON 기반으로 deliberately lighter-weight하게 가져간다.
+우리는 software repo에서 더 중요하다고 본 쪽으로 일부러 변형했다.
+
+- graph-first보다 file-first
+- giant shared note보다 split memory
+- tool별 장문 정본 복제보다 single canon + thin bridges
+- everything hard-gate보다 runtime hard-gate + knowledge ingest/query/lint
+- blank onboarding보다 proposed canon / knowledge root / primary flow first
 
 정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
 
@@ -41,6 +38,17 @@ software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, 
 ## What This Repository Actually Gives You
 
 이 레포는 위 철학을 실제 repo 운영에 꽂을 수 있는 최소 operating model을 file-first로 제공한다.
+
+그 결과로 구조는 아래처럼 나온다.
+
+- `raw/*`
+  - immutable input과 provenance lane
+- `docs/flows/runtime/*`
+  - 현재 clone/branch에서 실제로 실행되는 truth
+- `docs/knowledge/*`
+  - product / algorithm / experiment / decision synthesis
+- `CLAUDE.md` / `AGENTS.md` + skill layer
+  - mixed-agent read-order와 update rule
 
 핵심은 단순 scaffold가 아니라:
 
