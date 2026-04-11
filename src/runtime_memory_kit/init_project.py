@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from runtime_memory_kit.knowledge_notes import compose_note, read_text, split_frontmatter
+from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
 
 
 @dataclass
@@ -273,8 +274,14 @@ def run_init(
     return 0, format_init_output("runtime memory init", target_root, result, extra_lines=extra_lines)
 
 
-def run_knowledge_init(target: str, force: bool = False) -> tuple[int, str]:
-    target_root = Path(target).expanduser().resolve()
+def run_knowledge_init(
+    target: str,
+    force: bool = False,
+    *,
+    repo_root: Optional[str] = None,
+    config_path: Optional[str] = None,
+) -> tuple[int, str]:
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     target_root.mkdir(parents=True, exist_ok=True)
     result = copy_knowledge_wiki_assets(target_root, force=force)
     hydrate_knowledge_metadata(target_root, result.created + result.overwritten)

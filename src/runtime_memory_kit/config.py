@@ -145,6 +145,15 @@ class ProjectConfig:
             raise ValueError("runtime-memory.config.json 의 knowledge 는 object여야 합니다.")
         return raw_knowledge
 
+    @property
+    def project_wiki(self) -> dict[str, Any]:
+        raw_project_wiki = self.raw.get("project_wiki", {})
+        if raw_project_wiki is None:
+            return {}
+        if not isinstance(raw_project_wiki, dict):
+            raise ValueError("runtime-memory.config.json 의 project_wiki 는 object여야 합니다.")
+        return raw_project_wiki
+
     def resolve(self, relative_path: str) -> Path:
         return self.repo_root / normalize_path(relative_path)
 

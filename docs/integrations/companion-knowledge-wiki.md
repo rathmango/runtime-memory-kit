@@ -124,10 +124,23 @@ rmem bootstrap-assess --repo-root . --target docs/knowledge
 외부 Obsidian vault나 별도 wiki root에 둘 경우:
 
 ```bash
-rmem knowledge-init --target ~/vaults/my-project-wiki
+rmem knowledge-init --repo-root . --target ~/vaults/my-project-wiki
 rmem source-init --target ~/vaults/my-project-sources
 rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 ```
+
+shared vault 아래에서 project folder name을 자동으로 풀고 싶다면:
+
+```bash
+export RUNTIME_MEMORY_PROJECT_WIKIS_ROOT=~/vaults/projects
+rmem knowledge-path --repo-root . --mode auto
+rmem knowledge-init --repo-root . --target @auto
+rmem bootstrap-assess --repo-root . --target @auto
+```
+
+- folder slug는 `RUNTIME_MEMORY_PROJECT_WIKI_SLUG`, `runtime-memory.config.json` 의 `project_wiki.slug`, git remote repo명, local folder명 순으로 정한다.
+- 특정 project wiki absolute root를 이미 알고 있으면 `RUNTIME_MEMORY_PROJECT_WIKI_ROOT=/abs/path/to/project-wiki`를 직접 써도 된다.
+- 사람이 직접 오래 운영한 wiki에 빠진 metadata만 메우고 싶으면 `rmem knowledge-sync-metadata --repo-root . --target @auto`를 쓴다.
 
 `rmem bootstrap-assess`는 아래를 한다.
 

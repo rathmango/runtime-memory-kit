@@ -17,6 +17,8 @@ from runtime_memory_kit.gate import run_gate
 from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init, run_source_init
 from runtime_memory_kit.knowledge_lint import run_knowledge_lint
 from runtime_memory_kit.knowledge_search import run_knowledge_search
+from runtime_memory_kit.knowledge_sync import run_knowledge_sync_metadata
+from runtime_memory_kit.knowledge_targets import run_knowledge_path
 from runtime_memory_kit.knowledge_verify import run_knowledge_verify
 from runtime_memory_kit.scaffold import run_scaffold
 from runtime_memory_kit.verify import run_verifier
@@ -56,8 +58,29 @@ def build_parser() -> argparse.ArgumentParser:
         "knowledge-init",
         help="LLM companion knowledge wiki 기본 뼈대를 만든다.",
     )
-    knowledge_init_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_init_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
+    knowledge_init_parser.add_argument("--repo-root", help="auto target 해석에 사용할 repo root")
+    knowledge_init_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
     knowledge_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
+
+    knowledge_path_parser = subparsers.add_parser(
+        "knowledge-path",
+        help="repo-local docs/knowledge 또는 external shared wiki root를 해석한다.",
+    )
+    knowledge_path_parser.add_argument("--repo-root", help="repo root. 생략하면 cwd 기준으로 config를 찾는다.")
+    knowledge_path_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
+    knowledge_path_parser.add_argument(
+        "--mode",
+        choices=("auto", "external", "repo-local"),
+        default="auto",
+        help="auto면 external shared wiki root가 있으면 우선하고, 없으면 repo-local docs/knowledge 를 쓴다.",
+    )
+    knowledge_path_parser.add_argument(
+        "--format",
+        choices=("text", "path"),
+        default="text",
+        help="wrapper에서 바로 쓰려면 path",
+    )
 
     source_init_parser = subparsers.add_parser(
         "source-init",
@@ -70,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
         "knowledge-lint",
         help="companion knowledge wiki가 giant current_focus note로 무너지지 않았는지 점검한다.",
     )
-    knowledge_lint_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_lint_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
     knowledge_lint_parser.add_argument(
         "--focus-max-lines",
         type=int,
@@ -98,17 +121,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="legacy archive lint 대상 root/file. 지정하면 config 의 knowledge.legacy_roots 를 덮어쓴다.",
     )
 
+    knowledge_sync_parser = subparsers.add_parser(
+        "knowledge-sync-metadata",
+        help="durable knowledge note에 빠진 최소 metadata를 채운다.",
+    )
+    knowledge_sync_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
+    knowledge_sync_parser.add_argument("--repo-root", help="auto target 해석에 사용할 repo root")
+    knowledge_sync_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
+    knowledge_sync_parser.add_argument("--force", action="store_true", help="기존 metadata가 있어도 다시 계산한다.")
+
     knowledge_verify_parser = subparsers.add_parser(
         "knowledge-verify",
         help="companion knowledge wiki 기본 구조와 starter note를 검증한다.",
     )
-    knowledge_verify_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_verify_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
+    knowledge_verify_parser.add_argument("--repo-root", help="auto target 해석에 사용할 repo root")
+    knowledge_verify_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
 
     knowledge_search_parser = subparsers.add_parser(
         "knowledge-search",
         help="knowledge wiki note를 가볍게 검색한다.",
     )
-    knowledge_search_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_search_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
+    knowledge_search_parser.add_argument("--repo-root", help="auto target 해석에 사용할 repo root")
+    knowledge_search_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
     knowledge_search_parser.add_argument("--query", required=True, help="검색할 query")
     knowledge_search_parser.add_argument(
         "--kind",
@@ -193,7 +229,7 @@ def build_parser() -> argparse.ArgumentParser:
         "open",
         help="experiment closeout note를 만들거나 갱신한다.",
     )
-    closeout_open_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_open_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
     closeout_open_parser.add_argument("--repo-root", help="runtime-memory config 를 읽을 repo root")
     closeout_open_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
     closeout_open_parser.add_argument("--note", help="갱신할 existing note path. target root 기준 relative path 권장")
@@ -240,12 +276,13 @@ def build_parser() -> argparse.ArgumentParser:
         "mark",
         help="existing closeout note의 delivery lifecycle 상태를 갱신한다.",
     )
-    closeout_mark_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_mark_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
     closeout_mark_parser.add_argument(
         "--note",
         help="갱신할 note path. 생략하면 `--paths`와 겹치는 closeout note 전부를 갱신한다.",
     )
     closeout_mark_parser.add_argument("--repo-root", help="git HEAD 자동 해석에 사용할 repo root")
+    closeout_mark_parser.add_argument("--config", help="auto target 해석에 사용할 runtime-memory config 경로")
     closeout_mark_parser.add_argument(
         "--delivery-status",
         choices=sorted(VALID_DELIVERY_STATUSES),
@@ -272,9 +309,11 @@ def build_parser() -> argparse.ArgumentParser:
         "check",
         help="현재 변경과 연결된 closeout note 존재 여부와 delivery status를 검사한다.",
     )
-    closeout_check_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_check_parser.add_argument("--target", default=".", help="knowledge wiki root. `@auto` 도 가능")
     closeout_check_parser.add_argument("--note", help="특정 note 만 검사한다.")
     closeout_check_parser.add_argument("--paths", nargs="*", default=[], help="현재 changed paths")
+    closeout_check_parser.add_argument("--repo-root", help="auto target 해석에 사용할 repo root")
+    closeout_check_parser.add_argument("--config", help="auto target 해석에 사용할 runtime-memory config 경로")
     closeout_check_parser.add_argument(
         "--require-delivery-status",
         choices=CHECKABLE_DELIVERY_STATUSES,
@@ -309,7 +348,22 @@ def main() -> int:
         return status
 
     if args.command == "knowledge-init":
-        status, output = run_knowledge_init(target=args.target, force=args.force)
+        status, output = run_knowledge_init(
+            target=args.target,
+            force=args.force,
+            repo_root=args.repo_root,
+            config_path=args.config,
+        )
+        print(output)
+        return status
+
+    if args.command == "knowledge-path":
+        status, output = run_knowledge_path(
+            repo_root=args.repo_root,
+            config_path=args.config,
+            mode=args.mode,
+            output_format=args.format,
+        )
         print(output)
         return status
 
@@ -340,8 +394,22 @@ def main() -> int:
         print(output)
         return status
 
+    if args.command == "knowledge-sync-metadata":
+        status, output = run_knowledge_sync_metadata(
+            target=args.target,
+            repo_root=args.repo_root,
+            config_path=args.config,
+            force=args.force,
+        )
+        print(output)
+        return status
+
     if args.command == "knowledge-verify":
-        status, output = run_knowledge_verify(target=args.target)
+        status, output = run_knowledge_verify(
+            target=args.target,
+            repo_root=args.repo_root,
+            config_path=args.config,
+        )
         print(output)
         return status
 
@@ -354,6 +422,8 @@ def main() -> int:
             limit=args.limit,
             include_raw=args.include_raw,
             raw_root=args.raw_root,
+            repo_root=args.repo_root,
+            config_path=args.config,
         )
         print(output)
         return status
@@ -407,6 +477,7 @@ def main() -> int:
                 target=args.target,
                 note=args.note,
                 repo_root=args.repo_root,
+                config_path=args.config,
                 delivery_status=args.delivery_status,
                 deployment_status=args.deployment_status,
                 migration_status=args.migration_status,
@@ -427,6 +498,8 @@ def main() -> int:
                 paths=args.paths,
                 require_delivery_status=args.require_delivery_status,
                 output_format=args.format,
+                repo_root=args.repo_root,
+                config_path=args.config,
             )
             print(output)
             return status

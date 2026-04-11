@@ -16,7 +16,7 @@ repo-local knowledge root를 쓸 경우:
 
 ```bash
 rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources
-rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem bootstrap-assess --repo-root . --target @auto
 ```
 
 external shared wiki root를 쓸 경우:
@@ -47,7 +47,7 @@ rmem bootstrap-assess --repo-root . --target <shared-wiki-root>
 
 ```bash
 rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources
-rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem bootstrap-assess --repo-root . --target @auto
 rmem agent-init --target . --stack claude-first
 # or
 rmem agent-init --target . --stack codex-first

@@ -13,6 +13,7 @@ from runtime_memory_kit.knowledge_notes import (
     parse_iso_date,
     read_text,
 )
+from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
 
 
 RAW_SEARCH_IGNORE = {"README.md", "SOURCE_TEMPLATE.md"}
@@ -213,11 +214,13 @@ def run_knowledge_search(
     limit: int = 10,
     include_raw: bool = False,
     raw_root: Optional[str] = None,
+    repo_root: Optional[str] = None,
+    config_path: Optional[str] = None,
 ) -> tuple[int, str]:
     if not query.strip():
         return 1, "query 가 비어 있습니다."
 
-    target_root = Path(target).expanduser().resolve()
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     if not target_root.exists():
         return 1, f"knowledge wiki root 가 없습니다: {target_root.as_posix()}"
 

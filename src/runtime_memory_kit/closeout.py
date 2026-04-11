@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Optional
 
 from runtime_memory_kit.common import normalize_path
-from runtime_memory_kit.config import ProjectConfig, find_config, load_project_config
 from runtime_memory_kit.gate import GateEvaluation, evaluate_gate
 from runtime_memory_kit.knowledge_notes import (
     VALID_DELIVERY_STATUSES,
@@ -20,6 +19,7 @@ from runtime_memory_kit.knowledge_notes import (
     read_text,
     split_frontmatter,
 )
+from runtime_memory_kit.knowledge_targets import load_optional_project_config, resolve_knowledge_target
 DELIVERY_STATUS_ORDER = {
     "not_started": 0,
     "implemented_local": 1,
@@ -123,20 +123,6 @@ def _format_inline_paths(paths: list[str], *, limit: int = 6) -> str:
     if len(paths) > limit:
         visible.append(f"... {len(paths) - limit} more")
     return ", ".join(visible) if visible else "(none)"
-
-
-def _load_optional_project_config(
-    *,
-    repo_root: Optional[str],
-    config_path: Optional[str],
-) -> Optional[ProjectConfig]:
-    try:
-        if repo_root or config_path:
-            return load_project_config(repo_root=repo_root, config_path=config_path)
-        found = find_config(Path.cwd())
-        return load_project_config(config_path=found.as_posix())
-    except ValueError:
-        return None
 
 
 def _resolve_note_path(target_root: Path, note: Optional[str], title: str, slug: Optional[str]) -> tuple[Path, str]:
@@ -332,12 +318,12 @@ def run_closeout_open(
     if migration_status not in VALID_MIGRATION_STATUSES:
         return 1, f"유효하지 않은 migration_status 입니다: {migration_status}"
 
-    target_root = Path(target).expanduser().resolve()
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     if not target_root.exists():
         return 1, f"knowledge wiki root 가 없습니다: {target_root.as_posix()}"
 
     changed_paths = _normalized_list(paths)
-    config = _load_optional_project_config(repo_root=repo_root, config_path=config_path)
+    config = load_optional_project_config(repo_root=repo_root, config_path=config_path)
     gate_evaluation: Optional[GateEvaluation] = None
     if config and changed_paths:
         gate_evaluation = evaluate_gate(config=config, paths=changed_paths)
@@ -435,6 +421,7 @@ def run_closeout_mark(
     target: str,
     note: Optional[str],
     repo_root: Optional[str],
+    config_path: Optional[str],
     delivery_status: Optional[str],
     deployment_status: Optional[str],
     migration_status: Optional[str],
@@ -452,7 +439,7 @@ def run_closeout_mark(
     if migration_status and migration_status not in VALID_MIGRATION_STATUSES:
         return 1, f"유효하지 않은 migration_status 입니다: {migration_status}"
 
-    target_root = Path(target).expanduser().resolve()
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     if not target_root.exists():
         return 1, f"knowledge wiki root 가 없습니다: {target_root.as_posix()}"
 
@@ -627,11 +614,13 @@ def run_closeout_check(
     paths: list[str],
     require_delivery_status: Optional[str],
     output_format: str,
+    repo_root: Optional[str] = None,
+    config_path: Optional[str] = None,
 ) -> tuple[int, str]:
     if require_delivery_status and require_delivery_status not in CHECKABLE_DELIVERY_STATUSES:
         return 1, f"유효하지 않은 require_delivery_status 입니다: {require_delivery_status}"
 
-    target_root = Path(target).expanduser().resolve()
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     if not target_root.exists():
         return 1, f"knowledge wiki root 가 없습니다: {target_root.as_posix()}"
 

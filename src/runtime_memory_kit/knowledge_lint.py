@@ -19,6 +19,7 @@ from runtime_memory_kit.knowledge_notes import (
     parse_iso_date,
     split_frontmatter,
 )
+from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
 from runtime_memory_kit.knowledge_verify import REQUIRED_FILES
 
 
@@ -520,7 +521,10 @@ def run_knowledge_lint(
     config: Optional[ProjectConfig] = None,
     legacy_roots: Optional[list[str]] = None,
 ) -> tuple[int, str]:
-    target_root = Path(target).expanduser().resolve()
+    target_root = resolve_knowledge_target(
+        target,
+        repo_root=config.repo_root.as_posix() if config else None,
+    ).target_root
     errors: list[str] = []
     warnings: list[str] = []
 

@@ -75,11 +75,11 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 
 ```bash
 rmem init --target . --preset generic-service --with-knowledge-wiki
-rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem bootstrap-assess --repo-root . --target @auto
 rmem agent-init --target . --stack codex-first
-rmem knowledge-verify --target docs/knowledge
-rmem knowledge-lint --target docs/knowledge
-rmem closeout open --target docs/knowledge --repo-root . --title "Cache restore fix" --paths web/src/app/page.tsx api/main.py
+rmem knowledge-verify --repo-root . --target @auto
+rmem knowledge-lint --repo-root . --target @auto
+rmem closeout open --target @auto --repo-root . --title "Cache restore fix" --paths web/src/app/page.tsx api/main.py
 
 rmem gate --paths \
   web/src/app/page.tsx \
@@ -88,7 +88,7 @@ rmem gate --paths \
   docs/flows/runtime/current_runtime.md \
   docs/flows/runtime/verification_registry.json \
   docs/flows/runtime/flows/local_console_shell.md
-rmem closeout check --target docs/knowledge --paths web/src/app/page.tsx api/main.py --require-delivery-status implemented_local
+rmem closeout check --target @auto --repo-root . --paths web/src/app/page.tsx api/main.py --require-delivery-status implemented_local
 ```
 
 ## 권장 Closeout Wrapper Pattern
@@ -98,14 +98,14 @@ generic wrapper는 note path를 직접 알지 않아도 되게 `mark --paths`를
 ```bash
 # commit
 rmem gate --paths <changed-paths...>
-rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local
 git commit ...
-rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status committed --commit HEAD
 
 # push
-rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status committed
 git push origin main
-rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
 ```
 
 - deploy / migration도 같은 패턴으로 붙인다.

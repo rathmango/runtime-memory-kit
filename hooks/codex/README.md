@@ -25,7 +25,7 @@ important change closeout을 강제하고 싶다면 같은 path 집합으로 `rm
 
 ```bash
 rmem gate --paths <changed-paths...>
-rmem closeout check --target docs/knowledge --paths <changed-paths...>
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...>
 ```
 
 권장 wrapper 패턴:
@@ -33,14 +33,14 @@ rmem closeout check --target docs/knowledge --paths <changed-paths...>
 ```bash
 # commit
 rmem gate --paths <changed-paths...>
-rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local
 git commit ...
-rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status committed --commit HEAD
 
 # push
-rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status committed
 git push origin main
-rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
+rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status pushed --push-ref origin/main
 ```
 
 - `mark --paths`를 쓰면 generic wrapper가 note path를 직접 알 필요가 없다.

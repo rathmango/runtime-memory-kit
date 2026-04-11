@@ -47,6 +47,7 @@
 
 - `rmem gate`
 - `rmem closeout`
+- `rmem knowledge-path`
 - `rmem knowledge-lint`
 - `rmem knowledge-search`
 - `rmem bootstrap-assess`
@@ -110,6 +111,12 @@ rmem verify --mode full
 - `docs/flows/runtime/discovery_inventory.json`
 
 선택적으로 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init --target ...`를 쓰면 아래 companion wiki 파일도 만들 수 있다.
+
+repo-local `docs/knowledge` 대신 외부 shared vault / 별도 wiki root를 쓰고 싶다면
+`RUNTIME_MEMORY_PROJECT_WIKI_ROOT=/abs/path/to/project-wiki` 또는
+`RUNTIME_MEMORY_PROJECT_WIKIS_ROOT=/abs/path/to/projects`를 설정하고,
+필요하면 `runtime-memory.config.json` 에 `project_wiki.slug`를 둔다.
+이후 companion knowledge / closeout 명령에는 `--target @auto`를 쓸 수 있다.
 
 - `docs/knowledge/README.md`
 - `docs/knowledge/index.md`
@@ -248,6 +255,7 @@ rmem knowledge-search --target docs/knowledge --query "market brief" --include-r
 unknown repo onboarding에서 knowledge root / canon / primary flow의 첫 초안을 만든다.
 
 ```bash
+rmem bootstrap-assess --repo-root . --target @auto
 rmem bootstrap-assess --repo-root . --target docs/knowledge
 rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 rmem bootstrap-assess --repo-root . --target docs/knowledge --no-seed
@@ -265,6 +273,7 @@ rmem bootstrap-assess --repo-root . --target docs/knowledge --no-seed
 companion knowledge wiki가 starter hub와 starter durable page를 갖춘 operating model인지 검증한다.
 
 ```bash
+rmem knowledge-verify --repo-root . --target @auto
 rmem knowledge-verify --target docs/knowledge
 rmem knowledge-verify --target ~/vaults/my-project-wiki
 ```
@@ -278,6 +287,7 @@ rmem knowledge-verify --target ~/vaults/my-project-wiki
 runtime gate와 별개인 companion knowledge wiki의 기본 뼈대를 만든다.
 
 ```bash
+rmem knowledge-init --repo-root . --target @auto
 rmem knowledge-init --target docs/knowledge
 rmem knowledge-init --target ~/vaults/my-project-wiki
 rmem bootstrap-assess --repo-root . --target docs/knowledge
@@ -287,6 +297,36 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 이 companion wiki는 product, algorithm, experiment, user intent 같은 누적형 지식을 담는 층이다.
 `rmem gate`는 이 레이어를 same-changeset 차단 대상으로 보지 않는다.
 starter durable note에는 기본 metadata가 자동으로 심어진다.
+이미 사람이 많이 수정한 wiki에 빠진 metadata만 메우고 싶다면 `rmem knowledge-sync-metadata --target @auto --repo-root .`를 쓴다.
+
+### `rmem knowledge-path`
+
+repo-local `docs/knowledge`와 external shared wiki root 중 어디를 써야 하는지 path로 풀어준다.
+
+```bash
+rmem knowledge-path --repo-root .
+rmem knowledge-path --repo-root . --mode external --format path
+rmem knowledge-path --repo-root . --config /path/to/runtime-memory.config.json
+```
+
+- `mode=auto`면 external shared wiki root env가 있으면 그쪽을, 없으면 repo-local `docs/knowledge`를 반환한다.
+- `mode=external`은 `RUNTIME_MEMORY_PROJECT_WIKI_ROOT` 또는 `RUNTIME_MEMORY_PROJECT_WIKIS_ROOT`가 없으면 fail한다.
+- folder name은 `RUNTIME_MEMORY_PROJECT_WIKI_SLUG`, `runtime-memory.config.json` 의 `project_wiki.slug`, git remote repo명, local folder명 순으로 정한다.
+- 기존 local bridge와의 호환을 위해 `OBSIDIAN_PROJECT_WIKI_ROOT`, `OBSIDIAN_PROJECT_WIKIS_ROOT`, `OBSIDIAN_PROJECT_WIKI_SLUG`도 같이 읽는다.
+
+### `rmem knowledge-sync-metadata`
+
+durable knowledge note에 `kind`, `status`, `last_confirmed_at`, `sources`가 빠졌을 때 최소 metadata를 보강한다.
+
+```bash
+rmem knowledge-sync-metadata --repo-root . --target @auto
+rmem knowledge-sync-metadata --target docs/knowledge
+rmem knowledge-sync-metadata --repo-root . --target @auto --force
+```
+
+- starter seed 직후가 아니라 사람이 직접 wiki를 오래 굴린 뒤 metadata가 드문드문 빠졌을 때 유용하다.
+- `sources`가 비어 있으면 outbound link와 본문 reference를 기반으로 추론하고, 그래도 없으면 kind별 fallback을 쓴다.
+- `force`를 주면 기존 metadata가 있어도 다시 계산한다.
 
 ### `rmem source-init`
 
@@ -373,18 +413,20 @@ companion knowledge wiki의 `experiments/*` note로 남긴다.
 
 ```bash
 rmem closeout open \
-  --target docs/knowledge \
+  --target @auto \
   --repo-root . \
   --title "Cache restore fix" \
   --paths web/src/app/page.tsx api/main.py
 
 rmem closeout check \
-  --target docs/knowledge \
+  --target @auto \
+  --repo-root . \
   --paths web/src/app/page.tsx api/main.py \
   --require-delivery-status implemented_local
 
 rmem closeout mark \
-  --target docs/knowledge \
+  --target @auto \
+  --repo-root . \
   --paths web/src/app/page.tsx api/main.py \
   --delivery-status committed \
   --commit HEAD
@@ -404,17 +446,17 @@ rmem closeout mark \
 
 - commit wrapper
   - pre: `rmem gate --paths <changed-paths...>`
-  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
-  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD`
+  - pre: `rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status committed --commit HEAD`
 - push wrapper
-  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status committed`
-  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status pushed --push-ref origin/main`
+  - pre: `rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status committed`
+  - post-success: `rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status pushed --push-ref origin/main`
 - deploy wrapper
-  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
-  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --deployment-status deployed --deployment <deployment-id>`
+  - pre: `rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --deployment-status deployed --deployment <deployment-id>`
 - migration wrapper
-  - pre: `rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local`
-  - post-success: `rmem closeout mark --target docs/knowledge --paths <changed-paths...> --migration-status applied --migration <migration-id>`
+  - pre: `rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local`
+  - post-success: `rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --migration-status applied --migration <migration-id>`
 
 운영상 주의할 점도 있다.
 
@@ -426,6 +468,7 @@ rmem closeout mark \
 
 - `runtime-memory.config.json`
   - 경로, scan root, ignore rule, verify section rule 같은 프로젝트 레벨 설정
+  - optional `project_wiki.slug`를 두면 external shared wiki root folder name 해석에 쓴다.
 - `feature_registry.json`
   - runtime surface를 어떤 feature가 커버하는지 정의
 - `update_map.json`

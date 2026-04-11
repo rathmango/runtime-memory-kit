@@ -21,8 +21,8 @@ rmem gate --paths <changed-paths...>
 closeout까지 붙일 때는 보통 아래처럼 둔다.
 
 ```bash
-rmem closeout check --target docs/knowledge --paths <changed-paths...> --require-delivery-status implemented_local
-rmem closeout mark --target docs/knowledge --paths <changed-paths...> --delivery-status committed --commit HEAD
+rmem closeout check --target @auto --repo-root . --paths <changed-paths...> --require-delivery-status implemented_local
+rmem closeout mark --target @auto --repo-root . --paths <changed-paths...> --delivery-status committed --commit HEAD
 ```
 
 - `mark --paths`를 쓰면 generic wrapper가 note path를 몰라도 된다.

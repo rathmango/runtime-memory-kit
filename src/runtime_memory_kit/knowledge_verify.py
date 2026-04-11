@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from runtime_memory_kit.common import unique_messages
+from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
 
 
 REQUIRED_FILES = (
@@ -50,8 +49,13 @@ def _count_non_template_notes(root: Path, section: str) -> list[str]:
     return notes
 
 
-def run_knowledge_verify(target: str) -> tuple[int, str]:
-    target_root = Path(target).expanduser().resolve()
+def run_knowledge_verify(
+    target: str,
+    *,
+    repo_root: str | None = None,
+    config_path: str | None = None,
+) -> tuple[int, str]:
+    target_root = resolve_knowledge_target(target, repo_root=repo_root, config_path=config_path).target_root
     errors: list[str] = []
 
     for relative_path in REQUIRED_FILES:

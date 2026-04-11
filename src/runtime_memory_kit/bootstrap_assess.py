@@ -12,6 +12,7 @@ from runtime_memory_kit.config import ProjectConfig, load_project_config
 from runtime_memory_kit.discover import discover_repo_surfaces
 from runtime_memory_kit.init_project import InitResult, copy_knowledge_wiki_assets
 from runtime_memory_kit.knowledge_notes import compose_note, split_frontmatter
+from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
 
 
 ASSET_ROOT = files("runtime_memory_kit") / "assets" / "knowledge_wiki"
@@ -1028,11 +1029,7 @@ def run_bootstrap_assess(
     if not repo_path.exists() or not repo_path.is_dir():
         return 1, f"repo_root 가 유효한 디렉터리가 아닙니다: {repo_path.as_posix()}"
 
-    target_path = Path(target).expanduser()
-    if not target_path.is_absolute():
-        target_path = (repo_path / target_path).resolve()
-    else:
-        target_path = target_path.resolve()
+    target_path = resolve_knowledge_target(target, repo_root=repo_path.as_posix()).target_root
 
     scaffold_result = copy_knowledge_wiki_assets(target_path, force=False)
     assessment = _build_assessment(repo_path, target_path)

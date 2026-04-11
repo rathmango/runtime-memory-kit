@@ -48,6 +48,7 @@ class KnowledgeNote:
     body: str
     metadata: dict[str, Any]
     outbound_links: list[str]
+    source_refs: list[str]
 
     @property
     def status(self) -> str:
@@ -273,6 +274,7 @@ def parse_knowledge_note(root: Path, path: Path) -> KnowledgeNote:
         body=body,
         metadata=metadata,
         outbound_links=sorted(set(extract_local_note_links(body, path, root))),
+        source_refs=extract_source_refs(body),
     )
 
 
@@ -351,3 +353,26 @@ def extract_local_note_links(body: str, note_path: Path, root: Path) -> list[str
             if resolved:
                 matches.append(resolved)
     return matches
+
+
+def extract_source_refs(body: str) -> list[str]:
+    refs: list[str] = []
+    for regex in (MARKDOWN_LINK_RE, WIKILINK_RE):
+        for raw_match in regex.findall(body):
+            reference = raw_match.strip().strip("'\"`")
+            if not reference:
+                continue
+            if reference.startswith(("http://", "https://", "command:")):
+                continue
+            reference = reference.split("#", 1)[0].split("?", 1)[0].strip()
+            if not reference:
+                continue
+            refs.append(normalize_path(reference))
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for ref in refs:
+        if ref in seen:
+            continue
+        seen.add(ref)
+        ordered.append(ref)
+    return ordered
