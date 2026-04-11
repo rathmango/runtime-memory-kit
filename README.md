@@ -2,20 +2,47 @@
 
 `runtime-memory-kit`은 코드베이스의 runtime surface를 문서화하고 drift를 점검하기 위한 설정 중심 툴킷이다.
 
-## What This Repository Actually Gives You
+## Philosophy
 
-이 레포는 agent memory를 software repo에 붙일 때 필요한 최소 operating model을 file-first로 제공한다.
+이 레포는 agent memory를 "채팅 로그를 길게 남기는 문제"가 아니라, 아래 네 층을 분리해 유지하는 문제로 본다.
 
 - `raw/*`
   - immutable input과 provenance lane
 - `docs/flows/runtime/*`
-  - 현재 clone/branch의 executable truth
+  - 현재 clone/branch에서 실제로 실행되는 truth
 - `docs/knowledge/*`
   - product / algorithm / experiment / decision synthesis
 - `CLAUDE.md` / `AGENTS.md` + skill layer
   - mixed-agent read-order와 update rule
 
-즉 이 레포의 핵심은 단순 scaffold가 아니라:
+즉 철학은 이렇다.
+
+- memory는 scratchpad가 아니라 evolving truth와 provenance를 다뤄야 한다.
+- runtime truth와 knowledge synthesis는 같은 문서에 섞지 않는다.
+- unknown repo에서도 agent가 멈추지 않게 canon, knowledge root, primary flow를 먼저 제안해야 한다.
+- graph infrastructure 없이도 small-to-medium software repo에서 바로 붙을 수 있게 file-first로 유지한다.
+- runtime docs는 hard gate로, knowledge wiki는 ingest/query/lint cadence로 관리한다.
+
+이 철학은 두 개의 공개된 reference에서 직접적인 영감을 받았다.
+
+- `getzep/graphiti`
+  - evolving facts, provenance, temporal context를 agent memory의 핵심 문제로 보는 관점
+- Andrej Karpathy의 `LLM Wiki`
+  - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
+
+하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다.
+software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, mixed-agent canon 규칙을 추가했고, graph engine 대신 markdown + JSON 기반으로 deliberately lighter-weight하게 가져간다.
+
+정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
+
+- `docs/integrations/origins-and-deviations.md`
+- `docs/integrations/philosophy-audit.md`
+
+## What This Repository Actually Gives You
+
+이 레포는 위 철학을 실제 repo 운영에 꽂을 수 있는 최소 operating model을 file-first로 제공한다.
+
+핵심은 단순 scaffold가 아니라:
 
 - `rmem gate`
 - `rmem knowledge-lint`
@@ -38,23 +65,6 @@
 - 프로젝트별 차이는 `runtime-memory.config.json`과 registry JSON에만 둔다.
 - Supabase, Codex hook, Obsidian은 core가 아니라 adapter 또는 integration layer로 본다.
 - deploy wrapper, operation journal, external dev memory도 core가 아니라 integration layer로 본다.
-
-## Design Lineage
-
-이 레포는 두 개의 공개된 reference에서 직접적인 영감을 받았다.
-
-- `getzep/graphiti`
-  - evolving facts, provenance, temporal context를 agent memory의 핵심 문제로 보는 관점
-- Andrej Karpathy의 `LLM Wiki`
-  - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
-
-하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다.
-software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, mixed-agent canon 규칙을 추가했다.
-
-정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
-
-- `docs/integrations/origins-and-deviations.md`
-- `docs/integrations/philosophy-audit.md`
 
 ## 빠른 시작
 
