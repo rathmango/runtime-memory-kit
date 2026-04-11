@@ -38,6 +38,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - `.codex/config.toml`, `.codex/rules/*`는 reminder/guard layer로 유지한다.
 - `rmem init`으로 runtime memory 세트를 생성한다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki`나 `rmem knowledge-init`으로 companion wiki를 붙인다.
+- unknown repo면 `rmem bootstrap-assess --repo-root . --target <wiki-root>`를 먼저 돌려 knowledge root / primary flow / canon proposal을 만든다.
 - agent layer starter가 아직 없다면 `rmem agent-init --target . --stack codex-first`를 붙일 수 있다.
 
 ### 2. Codex + Claude Code
@@ -46,6 +47,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - `CLAUDE.md`는 같은 canon을 가리키는 얇은 bridge로 둔다.
 - runtime gate는 둘 다 같은 `rmem gate`를 호출하게 맞춘다.
 - companion knowledge wiki는 둘 다 읽어도 되지만 runtime gate와 역할을 섞지 않는다.
+- unknown repo면 `bootstrap_assessment.md`를 먼저 읽고 low-confidence proposal만 사용자에게 확인한다.
 
 ### 3. Codex + Cursor
 
@@ -58,16 +60,19 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 1. `AGENTS.md`를 top-level canon으로 확정한다.
 2. `CLAUDE.md`를 thin bridge로 둔다.
 3. `rmem init`으로 runtime memory 기본 세트를 만든다.
-4. `rmem init --with-agent-stack --agent-stack codex-first` 또는 `rmem agent-init --stack codex-first`로 starter를 붙인다.
-5. product/algorithm/experiment knowledge가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`을 추가한다.
-6. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
-7. wrapper, hook, CI에서 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
-8. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+4. product/algorithm/experiment knowledge가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`을 추가한다.
+5. unknown repo면 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`를 실행한다.
+6. `rmem init --with-agent-stack --agent-stack codex-first` 또는 `rmem agent-init --stack codex-first`로 starter를 붙인다.
+7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
+8. wrapper, hook, CI에서 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
+9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
 
 ```bash
-rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack --agent-stack codex-first
+rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem agent-init --target . --stack codex-first
 rmem knowledge-verify --target docs/knowledge
 rmem knowledge-lint --target docs/knowledge
 

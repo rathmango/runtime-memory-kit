@@ -17,6 +17,8 @@
 ## Companion Knowledge Wiki
 
 - durable product / algorithm / experiment / decision synthesis는 `docs/knowledge/*` 또는 외부 shared wiki root에 둔다.
+- unknown repo나 freshly bootstrapped repo에서는 `rmem bootstrap-assess --repo-root . --target <wiki-root>`로 knowledge root / primary flow / top-level canon 초안을 먼저 만든다.
+- `bootstrap_assessment.md`에 low-confidence proposal이나 남은 question이 있으면 durable note를 키우기 전에 사용자에게 짧게 확인한다.
 - `current_focus.md`는 짧은 dashboard로 유지하고, 장문 reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
 - runtime truth를 knowledge wiki에 복사하지 않는다.
 - external shared wiki root를 쓰더라도 branch-local current runtime truth는 각 clone의 repo runtime docs가 맡는다.

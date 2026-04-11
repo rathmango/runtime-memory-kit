@@ -25,7 +25,8 @@ source .venv/bin/activate
 pip install -e .
 
 rmem init --list-presets
-rmem init --target /path/to/project --preset react-supabase --with-knowledge-wiki --with-agent-stack
+rmem init --target /path/to/project --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root /path/to/project --target /path/to/project/docs/knowledge
 rmem agent-init --list-stacks
 rmem agent-init --target /path/to/project --stack codex-first
 rmem knowledge-verify --target /path/to/project/docs/knowledge
@@ -80,6 +81,13 @@ rmem verify --mode full
 - `docs/knowledge/experiments/knowledge_wiki_bootstrap.md`
 - `docs/knowledge/experiments/agent_stack_bootstrap.md`
 
+`rmem bootstrap-assess`를 추가로 실행하면 아래를 생성하거나 갱신한다.
+
+- `docs/knowledge/bootstrap_assessment.md`
+- default 상태인 `current_focus.md`, `areas/project_loop.md`, `areas/production_surface.md`, `areas/agent_operating_model.md`
+- default 상태인 `decisions/primary_flow_before_lab.md`, `decisions/single_canon_with_thin_bridges.md`
+- `log.md`의 bootstrap assessment entry
+
 선택적으로 `rmem init --with-agent-stack` 또는 `rmem agent-init --target ...`를 쓰면 built-in agent memory starter도 만들 수 있다.
 
 - `claude-first`
@@ -118,6 +126,8 @@ rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent
 
 `--with-knowledge-wiki`는 repo 안 `docs/knowledge/*`에 companion wiki skeleton도 같이 만든다.
 repo 밖 Obsidian vault나 별도 knowledge repo에 둘 거면 `rmem knowledge-init --target /path/to/wiki-root`를 따로 호출하면 된다.
+unknown repo면 knowledge wiki를 만든 직후 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`를 실행해
+proposed knowledge root, top-level canon, agent stack, primary flow를 먼저 초안화하는 것을 권장한다.
 
 `--with-agent-stack`은 built-in memory starter를 같이 만든다.
 기본값은 `claude-first`이고, `--agent-stack codex-first`를 주면 `AGENTS.md` canon 기반 starter를 만든다.
@@ -135,6 +145,23 @@ rmem knowledge-lint --target ~/vaults/my-project-wiki
 - `current_focus.md` 줄 수가 과도한지 본다.
 - durable `areas/*`, `decisions/*`, `experiments/*` 승격이 안 된 상태를 경고한다.
 - runtime gate와 달리 hard same-changeset blocker가 아니라 운영 lint로 쓴다.
+
+### `rmem bootstrap-assess`
+
+unknown repo onboarding에서 knowledge root / canon / primary flow의 첫 초안을 만든다.
+
+```bash
+rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge --no-seed
+```
+
+- `bootstrap_assessment.md`를 항상 갱신한다.
+- knowledge root가 repo-local인지 external shared wiki root인지 제안한다.
+- top-level canon (`CLAUDE.md` or `AGENTS.md`)과 starter stack (`claude-first` or `codex-first`)을 제안한다.
+- primary flow 후보와 secondary/admin/debug 후보를 뽑는다.
+- target note가 아직 default starter 상태면 `current_focus.md`, 주요 `areas/*`, 주요 `decisions/*`를 assessment 결과로 seed 한다.
+- low-confidence proposal이나 남은 질문은 `questions_for_user_if_needed`로 남긴다.
 
 ### `rmem knowledge-verify`
 
@@ -156,6 +183,8 @@ runtime gate와 별개인 companion knowledge wiki의 기본 뼈대를 만든다
 ```bash
 rmem knowledge-init --target docs/knowledge
 rmem knowledge-init --target ~/vaults/my-project-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 ```
 
 이 companion wiki는 product, algorithm, experiment, user intent 같은 누적형 지식을 담는 층이다.
@@ -245,6 +274,8 @@ rmem gate --paths \
   - product/algorithm/experiment/decision 같은 compounding knowledge를 위한 optional layer. runtime gate와는 별개로 운용한다.
 - agent memory starter
   - claude-first / codex-first 프로젝트가 runtime/knowledge read-order를 빠르게 붙일 수 있게 하는 optional bootstrap layer
+- bootstrap assessment
+  - unknown repo에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 onboarding layer
 
 ## 현재 포함 범위
 

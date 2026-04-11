@@ -70,10 +70,11 @@ agent / skill / rule / runtime / knowledge 레이어를 어떻게 나누는지 �
 2. thin bridge를 만든다.
 3. `rmem init`으로 runtime memory 세트를 붙인다.
 4. 필요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki를 붙인다.
-5. Claude-first 또는 Codex-first starter가 필요하면 `rmem init --with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 사용한다.
-6. wrapper, hook, CI가 모두 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
-7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
-8. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+5. unknown repo면 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`로 proposed knowledge root / canon / primary flow를 먼저 만든다.
+6. Claude-first 또는 Codex-first starter가 필요하면 assessment proposal을 보고 `rmem init --with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 사용한다.
+7. wrapper, hook, CI가 모두 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
+8. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
+9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## Related Docs
 

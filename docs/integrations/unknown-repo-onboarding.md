@@ -8,9 +8,25 @@ runtime docs, companion knowledge wiki, agent stack을 어떤 순서로 정리�
 - 첫날부터 giant scratchpad로 무너지지 않는 구조를 세운다.
 - 프로젝트 고유의 runtime truth와 durable knowledge를 어디에 둘지 빨리 고정한다.
 
-## 0. 먼저 결정할 것
+## 0. Bootstrap Assessment First
 
-bootstrap 전에 아래 네 가지를 먼저 고른다.
+unknown repo에서는 사람이 처음부터 다 정하기보다 먼저 broad bootstrap을 한 뒤 assessment를 돌리는 편이 빠르다.
+
+repo-local knowledge root를 쓸 경우:
+
+```bash
+rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
+```
+
+external shared wiki root를 쓸 경우:
+
+```bash
+rmem knowledge-init --target <shared-wiki-root>
+rmem bootstrap-assess --repo-root . --target <shared-wiki-root>
+```
+
+`rmem bootstrap-assess`는 아래 네 가지를 먼저 제안한다.
 
 1. top-level canon
   - `CLAUDE.md` or `AGENTS.md`
@@ -18,10 +34,11 @@ bootstrap 전에 아래 네 가지를 먼저 고른다.
   - repo-local `docs/knowledge/*` or external shared wiki root
 3. starter stack
   - `claude-first`, `codex-first`, or none
-4. initial scope
-  - broad repo bootstrap 후 좁힐지, 특정 sub-app만 먼저 볼지
+4. primary flow
+  - primary user/operator path vs secondary/admin/debug lane
 
-이 결정을 미루면 scaffold는 생겨도 실제 운영 lane이 다시 섞인다.
+이 단계에서 low-confidence proposal이나 `Questions For User If Needed`가 남아 있으면,
+그 항목만 사용자에게 짧게 확인하고 나머지는 계속 진행한다.
 
 ## 1. Broad Bootstrap
 
@@ -29,15 +46,10 @@ bootstrap 전에 아래 네 가지를 먼저 고른다.
 
 ```bash
 rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
 rmem agent-init --target . --stack claude-first
 # or
 rmem agent-init --target . --stack codex-first
-```
-
-repo 밖 shared wiki root를 바로 정본으로 둘 거면:
-
-```bash
-rmem knowledge-init --target <shared-wiki-root>
 ```
 
 ## 2. Runtime Scope Narrowing
@@ -71,7 +83,7 @@ rmem knowledge-init --target <shared-wiki-root>
 
 ## 4. Knowledge Wiki First Slice
 
-knowledge wiki는 처음부터 세부 note를 많이 만드는 것보다 starter page를 실제 working canon으로 쓰는 편이 낫다.
+knowledge wiki는 처음부터 세부 note를 많이 만드는 것보다 assessment가 seed 한 starter page를 실제 working canon으로 쓰는 편이 낫다.
 
 최소한 아래는 첫날 채운다.
 
@@ -120,6 +132,7 @@ stack마다 기준이 다르다.
 bootstrap 직후 아래를 반드시 한 번 돌린다.
 
 ```bash
+rmem bootstrap-assess --repo-root . --target <wiki-root>
 rmem discover --mode full --write-inventory
 rmem verify --mode full
 rmem knowledge-verify --target <wiki-root>

@@ -91,13 +91,22 @@ repo 안에 둘 경우:
 
 ```bash
 rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
 ```
 
 외부 Obsidian vault나 별도 wiki root에 둘 경우:
 
 ```bash
 rmem knowledge-init --target ~/vaults/my-project-wiki
+rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 ```
+
+`rmem bootstrap-assess`는 아래를 한다.
+
+- `bootstrap_assessment.md`를 생성하거나 갱신한다.
+- proposed knowledge root, top-level canon, starter stack, primary flow를 초안으로 남긴다.
+- starter page가 아직 default 상태면 `current_focus.md`, `areas/project_loop.md`, `areas/production_surface.md`, `areas/agent_operating_model.md`, `decisions/primary_flow_before_lab.md`, `decisions/single_canon_with_thin_bridges.md`를 그 초안으로 채운다.
+- low-confidence proposal과 남은 질문을 `Questions For User If Needed`에 남긴다.
 
 생성되는 기본 파일은 아래와 같다.
 
@@ -127,12 +136,17 @@ rmem knowledge-init --target ~/vaults/my-project-wiki
 - `experiments/knowledge_wiki_bootstrap.md`
 - `experiments/agent_stack_bootstrap.md`
 
+이후 assessment-generated 파일:
+
+- `bootstrap_assessment.md`
+
 ## 운영 규칙
 
 - runtime gate는 runtime docs만 검사한다.
 - companion wiki는 same-changeset hard gate보다 ingest/query/lint cadence로 운영한다.
 - `current_focus.md`는 짧은 dashboard로 유지한다. 길어지기 시작하면 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
 - starter hub `product/*`, `algorithms/*`와 starter `areas/*`, `decisions/*`, `experiments/*`는 샘플이 아니라 첫 durable promotion target으로 유지한다.
+- unknown repo에서는 `rmem bootstrap-assess`를 먼저 돌리고, low-confidence question은 durable note를 키우기 전에 사용자에게 확인한다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고, runtime required doc 계산은 `rmem gate`에 모은다.
 - 큰 실험이나 중요한 판단 변경이 있으면 `areas/*`, `decisions/*`, `experiments/*`를 갱신하고 `log.md`에 남긴다.
 - runtime behavior가 바뀌었다면 companion wiki만 고치지 말고 runtime docs도 함께 갱신한다.

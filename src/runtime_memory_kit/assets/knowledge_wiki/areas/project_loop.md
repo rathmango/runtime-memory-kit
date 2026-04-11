@@ -23,7 +23,7 @@
 
 ## Deep Sources
 
-- `current_focus.md`
-- `product/README.md`
-- 관련 `experiments/*`
+- `../current_focus.md`
+- `../product/README.md`
+- 관련 `../experiments/*`
 - 관련 runtime docs

@@ -6,7 +6,8 @@
 
 ## Current Understanding
 
-- 프로젝트에는 항상 primary flow와 secondary/lab/admin/debug flow가 같이 생기기 쉽다.
+- bootstrap assessment는 현재 primary surface를 `web/src/app/page.tsx`, `api/main.py`, `src/automation/worker.py` 로 제안한다.
+- secondary/admin/debug 후보는 `none detected yet` 다.
 - primary flow를 먼저 고정해야 product narrative와 knowledge read-order가 흔들리지 않는다.
 
 ## Durable Rules
@@ -17,8 +18,7 @@
 
 ## Open Questions
 
-- 현재 프로젝트의 true primary surface는 무엇인가?
-- 어떤 tool/admin/debug lane이 primary flow를 흐리게 만들고 있는가?
+- Shared wiki signals were found. If the team wants a shared external root, confirm that path and rerun `rmem bootstrap-assess --target <shared-root>`.
 
 ## Related Decisions
 
@@ -30,6 +30,5 @@
 
 ## Deep Sources
 
-- 관련 runtime docs
-- UI/product scratchpad
-- onboarding note
+- `../bootstrap_assessment.md`
+- `../../flows/runtime/current_runtime.md`

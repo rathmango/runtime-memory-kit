@@ -37,6 +37,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - agent layer가 아직 없다면 `rmem agent-init --target .`으로 minimal memory starter를 붙일 수 있다.
 - `rmem init`으로 runtime memory 세트를 생성한다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki`나 `rmem knowledge-init`으로 companion wiki를 붙인다.
+- unknown repo면 `rmem bootstrap-assess --repo-root . --target <wiki-root>`를 먼저 돌려 knowledge root / primary flow / canon proposal을 만든다.
 - push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
 
 ### 2. Codex only
@@ -53,6 +54,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - Codex는 bridge kit로 얇게 붙인다.
 - runtime gate는 둘 다 같은 `rmem gate`를 호출하게 맞춘다.
 - companion knowledge wiki는 둘 다 읽어도 되지만 runtime gate와 역할을 섞지 않는다.
+- unknown repo면 `bootstrap_assessment.md`를 먼저 읽고 low-confidence proposal만 사용자에게 확인한다.
 - companion knowledge wiki는 `rmem knowledge-lint`로 운영 lint를 돌리고, `current_focus.md` giant note를 방치하지 않는다.
 - 이 구조면 `CLAUDE.md`와 `AGENTS.md`를 둘 다 장문 정본으로 키우는 drift를 피할 수 있다.
 
@@ -82,17 +84,20 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 1. `CLAUDE.md`와 `.claude/*`를 정본으로 확정한다.
 2. Codex까지 같이 쓰면 `claude-codex-bridge-kit`로 얇은 브리지를 붙인다.
 3. `rmem init`으로 runtime memory 기본 세트를 만든다.
-4. agent layer starter가 필요하면 `rmem agent-init --target .` 또는 `rmem init --with-agent-stack`을 추가한다.
-5. product/algorithm/experiment knowledge가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`을 추가한다.
-6. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 lint cadence에 넣는다.
-7. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
-8. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+4. product/algorithm/experiment knowledge가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`을 추가한다.
+5. unknown repo면 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`를 실행한다.
+6. agent layer starter가 필요하면 assessment proposal을 보고 `rmem agent-init --target .` 또는 `rmem init --with-agent-stack`을 추가한다.
+7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 lint cadence에 넣는다.
+8. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
+9. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+10. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
 
 ```bash
-rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack
+rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem bootstrap-assess --repo-root . --target docs/knowledge
+rmem agent-init --target . --stack claude-first
 rmem knowledge-verify --target docs/knowledge
 rmem knowledge-lint --target docs/knowledge
 

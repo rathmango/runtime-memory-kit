@@ -6,9 +6,9 @@
 
 ## Current Understanding
 
-- 가장 중요한 user/operator workflow를 한 줄씩 적는다.
-- 데이터/판단/행동이 어떤 순서로 이어지는지 적는다.
-- runtime docs가 설명하지 않는 product-level reasoning을 적는다.
+- bootstrap assessment는 현재 primary loop를 web surface `web/src/app/page.tsx` -> api entry `api/main.py` -> background worker `src/automation/worker.py` 로 제안한다.
+- operator는 `web/src/components/operator-console.tsx`에서 triage를 시작하고, API와 worker가 같은 runtime path를 이어받는다.
+- runtime docs가 설명하지 않는 product-level reasoning과 operator-first narrative는 이 page에서 유지한다.
 
 ## Durable Rules
 
@@ -19,11 +19,13 @@
 
 ## Open Questions
 
-- 아직 닫히지 않은 product hypothesis나 operator burden을 적는다.
+- console-first triage를 primary flow에 더 직접적으로 박아야 하는가?
+- external shared wiki root 예시를 fixture에 같이 보여줄 것인가?
 
 ## Deep Sources
 
-- `current_focus.md`
-- `product/README.md`
-- 관련 `experiments/*`
-- 관련 runtime docs
+- `../bootstrap_assessment.md`
+- `../current_focus.md`
+- `../product/README.md`
+- `../../flows/flow_overview.md`
+- `../../flows/runtime/current_runtime.md`

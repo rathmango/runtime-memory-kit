@@ -160,6 +160,9 @@ def run_init(
     extra_lines = [f"- preset: {preset}"]
     if with_knowledge_wiki:
         extra_lines.append("- companion knowledge wiki: docs/knowledge")
+        extra_lines.append(
+            f"- next: rmem bootstrap-assess --repo-root {target_root.as_posix()} --target {knowledge_root.as_posix()}"
+        )
     if with_agent_stack:
         extra_lines.append(f"- agent stack: {agent_stack}")
     return 0, format_init_output("runtime memory init", target_root, result, extra_lines=extra_lines)
@@ -169,7 +172,14 @@ def run_knowledge_init(target: str, force: bool = False) -> tuple[int, str]:
     target_root = Path(target).expanduser().resolve()
     target_root.mkdir(parents=True, exist_ok=True)
     result = copy_knowledge_wiki_assets(target_root, force=force)
-    return 0, format_init_output("knowledge wiki init", target_root, result)
+    return 0, format_init_output(
+        "knowledge wiki init",
+        target_root,
+        result,
+        extra_lines=[
+            "- next: run `rmem bootstrap-assess --repo-root <project-root> --target <this-root>` from the project repo",
+        ],
+    )
 
 
 def run_agent_init(

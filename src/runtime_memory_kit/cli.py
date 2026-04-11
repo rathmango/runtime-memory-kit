@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 
+from runtime_memory_kit.bootstrap_assess import run_bootstrap_assess
 from runtime_memory_kit.config import load_project_config
 from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
@@ -70,6 +71,23 @@ def build_parser() -> argparse.ArgumentParser:
     agent_init_parser.add_argument("--stack", default="claude-first", help="agent stack 이름")
     agent_init_parser.add_argument("--list-stacks", action="store_true", help="사용 가능한 agent stack 목록만 출력한다.")
     agent_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
+
+    bootstrap_assess_parser = subparsers.add_parser(
+        "bootstrap-assess",
+        help="unknown repo onboarding을 위한 knowledge root / canon / primary flow 초안을 만든다.",
+    )
+    bootstrap_assess_parser.add_argument("--repo-root", default=".", help="평가할 repo root")
+    bootstrap_assess_parser.add_argument("--target", default="docs/knowledge", help="knowledge wiki root")
+    bootstrap_assess_parser.add_argument(
+        "--no-seed",
+        action="store_true",
+        help="bootstrap_assessment.md 만 갱신하고 starter durable note는 건드리지 않는다.",
+    )
+    bootstrap_assess_parser.add_argument(
+        "--force-seed",
+        action="store_true",
+        help="starter durable note가 이미 커스터마이즈됐어도 assessment 내용으로 다시 심는다.",
+    )
 
     discover_parser = subparsers.add_parser("discover", help="runtime surface coverage를 계산한다.")
     discover_parser.add_argument("--mode", choices=("targeted", "full"), required=True)
@@ -145,6 +163,16 @@ def main() -> int:
             stack=args.stack,
             force=args.force,
             list_stacks=args.list_stacks,
+        )
+        print(output)
+        return status
+
+    if args.command == "bootstrap-assess":
+        status, output = run_bootstrap_assess(
+            repo_root=args.repo_root,
+            target=args.target,
+            seed=not args.no_seed,
+            force_seed=args.force_seed,
         )
         print(output)
         return status
