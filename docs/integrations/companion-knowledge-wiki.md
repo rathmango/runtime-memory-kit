@@ -10,6 +10,27 @@
 
 이런 내용은 code-adjacent runtime docs에 그대로 섞기보다 별도의 companion knowledge wiki로 두는 편이 낫다.
 
+## Design Lineage
+
+이 문서가 설명하는 companion wiki 구조는 두 축에서 왔다.
+
+- Graphiti
+  - memory를 temporal context와 provenance 문제로 본다.
+- LLM Wiki
+  - raw sources / wiki / schema와 ingest / query / lint 운영 모델을 제안한다.
+
+`runtime-memory-kit`는 여기서 한 걸음 더 나가 software repo에 맞게
+`runtime docs`를 별도 레이어로 추가한다.
+
+- raw sources
+- runtime docs
+- companion knowledge wiki
+- agent schema / starter
+
+이유는 단순하다.
+software repo에서는 branch-local executable truth와 durable reasoning을 분리하지 않으면
+shared wiki가 current runtime mirror처럼 오염되기 쉽기 때문이다.
+
 ## 어떤 구조가 좋은가
 
 권장하는 기본 split은 아래 세 층이다.
@@ -169,3 +190,5 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 - shared wiki를 branch-local current runtime mirror처럼 취급하는 것
 - 실험 결과를 `experiments/*`에만 남기고 durable page로 승격하지 않는 것
 - decision page를 만들었는데 revisit signal 없이 영구 truth처럼 굳히는 것
+
+보다 자세한 lineage와 deliberate deviation 설명은 `docs/integrations/origins-and-deviations.md`를 본다.

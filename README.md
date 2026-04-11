@@ -17,6 +17,22 @@
 - Supabase, Codex hook, Obsidian은 core가 아니라 adapter 또는 integration layer로 본다.
 - deploy wrapper, operation journal, external dev memory도 core가 아니라 integration layer로 본다.
 
+## Design Lineage
+
+이 레포는 두 개의 공개된 reference에서 직접적인 영감을 받았다.
+
+- `getzep/graphiti`
+  - evolving facts, provenance, temporal context를 agent memory의 핵심 문제로 보는 관점
+- Andrej Karpathy의 `LLM Wiki`
+  - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
+
+하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다.
+software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, mixed-agent canon 규칙을 추가했다.
+
+정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
+
+- `docs/integrations/origins-and-deviations.md`
+
 ## 빠른 시작
 
 ```bash
@@ -342,6 +358,8 @@ runtime memory만으로는 "서비스가 지금 어떻게 굴러가나"는 잡�
   - 기사, spec, meeting note, research memo 같은 immutable input
 
 이 구조는 Karpathy가 제안한 LLM wiki 패턴처럼 raw source와 living wiki를 분리하는 쪽에 가깝다.
+동시에 Graphiti가 강조하는 provenance / evolving truth 관점도 가져와,
+current truth와 historical trail을 다른 file lane에 남기려 한다.
 companion wiki는 매 쿼리마다 raw source를 다시 조합하는 대신, 이미 정리된 durable synthesis를 다음 세션이 바로 읽게 만드는 용도다.
 
 중요한 점은 역할 분리다.
@@ -385,6 +403,7 @@ Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion r
 환경별 가이드는 아래 문서를 본다.
 
 - `docs/integrations/agent-stack-topologies.md`
+- `docs/integrations/origins-and-deviations.md`
 - `docs/integrations/codex-first-agent-stack.md`
 - `docs/integrations/unknown-repo-onboarding.md`
 - `hooks/codex/README.md`
