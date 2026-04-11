@@ -293,7 +293,7 @@ def collect_knowledge_notes(root: Path, *, include_templates: bool = False) -> d
     }
 
 
-def resolve_local_note_reference(note_path: Path, raw_reference: str, root: Path) -> Optional[str]:
+def sanitize_local_note_reference(raw_reference: str) -> Optional[str]:
     reference = raw_reference.strip().strip("'\"`")
     if not reference:
         return None
@@ -308,6 +308,23 @@ def resolve_local_note_reference(note_path: Path, raw_reference: str, root: Path
     if not reference:
         return None
     if "*" in reference or "<" in reference or ">" in reference:
+        return None
+    if reference in {"/", ".", ".."}:
+        return None
+    if reference.endswith("/"):
+        return None
+    if reference.startswith("/") and not reference.lower().endswith(".md"):
+        return None
+
+    candidate = Path(reference)
+    if candidate.name in {"", ".", ".."}:
+        return None
+    return reference
+
+
+def resolve_local_note_reference(note_path: Path, raw_reference: str, root: Path) -> Optional[str]:
+    reference = sanitize_local_note_reference(raw_reference)
+    if not reference:
         return None
 
     candidate = Path(reference)

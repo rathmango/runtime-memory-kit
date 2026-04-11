@@ -17,6 +17,7 @@ from runtime_memory_kit.knowledge_notes import (
     KnowledgeNote,
     collect_knowledge_notes,
     parse_iso_date,
+    sanitize_local_note_reference,
     split_frontmatter,
 )
 from runtime_memory_kit.knowledge_targets import resolve_knowledge_target
@@ -221,18 +222,8 @@ def _resolve_reference_candidates(
     note_path: Path,
     repo_root: Optional[Path],
 ) -> list[Path]:
-    reference = raw_reference.strip().strip("'\"`")
+    reference = sanitize_local_note_reference(raw_reference)
     if not reference:
-        return []
-    if reference.startswith("http://") or reference.startswith("https://"):
-        return []
-    if reference.startswith("command:") or reference.startswith("repo "):
-        return []
-
-    reference = reference.split("#", 1)[0].split("?", 1)[0].strip()
-    if not reference:
-        return []
-    if "*" in reference or "<" in reference or ">" in reference:
         return []
 
     candidate = Path(reference)
