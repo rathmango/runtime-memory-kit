@@ -4,15 +4,15 @@
 
 ## Philosophy
 
-이 레포는 agent memory를 "대화를 길게 저장하는 문제"가 아니라, 소프트웨어 작업의 epistemic cost를 줄이는 문제로 본다.
+소프트웨어 팀은 생각보다 자주 같은 깨달음을 두 번 얻는다. 한 번은 문제를 풀 때, 또 한 번은 그 기억을 잃어버린 뒤 다시 처음부터 추론할 때. 회의에서 정리한 판단, 디버깅 끝에 얻은 확신, 실험이 남긴 교훈은 채팅창과 임시 문서와 사람의 머릿속에 흩어져 있다가 쉽게 사라진다. `runtime-memory-kit`은 그 반복되는 손실을 줄이기 위해 만들어졌다.
 
-우리가 믿는 것은 이렇다.
+우리는 agent memory를 "대화를 오래 저장하는 기술"로 보지 않는다. 우리에게 memory는, 한 프로젝트가 지금 무엇을 사실로 취급하는지, 그 사실이 어떤 근거 위에 서 있는지, 언제 다시 의심해야 하는지를 남기는 일이다. 좋은 memory는 말을 많이 보관하는 것이 아니라, 다음 사람과 다음 모델이 같은 맥락에서 다시 출발할 수 있게 만드는 것이다.
 
-- 중요한 지식은 세션, 모델, 툴이 바뀌어도 살아남아야 한다.
-- agent는 "지금 뭐가 사실 같아 보이는지"뿐 아니라 "왜 그렇게 믿는지"와 "언제 다시 확인해야 하는지"까지 남길 수 있어야 한다.
-- 현재 실행되는 truth와 시간이 지나며 축적되는 knowledge는 성질이 다르므로 같은 문서에 섞으면 둘 다 망가진다.
-- 좋은 memory system은 똑똑한 인프라보다 먼저, 사람이 diff로 읽고 수동으로 고칠 수 있을 만큼 단순해야 한다.
-- 처음 보는 repo에서 agent는 빈칸 앞에서 멈추지 말고, 먼저 working frame을 제안한 뒤 confidence가 낮은 지점만 좁게 물어봐야 한다.
+그래서 이 레포는 일부러 나눈다. 당장 실행되는 현재의 truth, 시간이 지나며 축적되는 knowledge, 그리고 그 knowledge가 기대고 있는 raw source를 한 문서에 뒤섞지 않는다. 현재를 설명하는 글과, 왜 그렇게 되었는지를 설명하는 글은 서로 가까워야 하지만 같은 것이어서는 안 된다고 믿기 때문이다.
+
+또한 우리는 memory system이 지나치게 영리해지기 전에, 먼저 오래 버틸 수 있어야 한다고 믿는다. 사람이 diff로 읽을 수 있고, git으로 검토할 수 있고, 막혔을 때 손으로 고칠 수 있어야 한다. 그래서 graph-first보다 file-first를 택했다. 완벽한 자동화보다, 계속 유지할 수 있는 질서를 먼저 택한 셈이다.
+
+처음 보는 repo에서 agent가 빈칸 앞에서 멈추지 않는 것도 중요한 원칙이다. 좋은 assistant는 모든 답을 이미 알고 있는 존재가 아니라, 먼저 가능한 frame을 제안하고, uncertainty가 높은 지점만 짧게 묻는 존재여야 한다. `bootstrap-assess`는 바로 그 믿음에서 나왔다.
 
 이 철학은 두 개의 공개된 reference에서 직접적인 영감을 받았다.
 
@@ -21,14 +21,7 @@
 - Andrej Karpathy의 `LLM Wiki`
   - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
 
-하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다.
-우리는 software repo에서 더 중요하다고 본 쪽으로 일부러 변형했다.
-
-- graph-first보다 file-first
-- giant shared note보다 split memory
-- tool별 장문 정본 복제보다 single canon + thin bridges
-- everything hard-gate보다 runtime hard-gate + knowledge ingest/query/lint
-- blank onboarding보다 proposed canon / knowledge root / primary flow first
+하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다. 우리는 software repo에서 더 중요하다고 본 쪽으로 일부러 방향을 꺾었다. graph-first보다 file-first를, giant shared note보다 split memory를, tool마다 장문 정본을 복제하는 방식보다 single canon + thin bridges를, everything hard-gate보다 runtime hard-gate와 knowledge ingest/query/lint cadence를 택했다. 그리고 blank onboarding 대신, 먼저 proposed canon, knowledge root, primary flow를 세우는 쪽을 택했다.
 
 정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
 
