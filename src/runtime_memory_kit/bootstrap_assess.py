@@ -446,6 +446,27 @@ def _infer_knowledge_root(repo_root: Path, target_root: Path) -> tuple[Proposal,
     return Proposal(f"repo-local `{relative_target}`", "medium", unique_messages(reasons)), unique_messages(questions)
 
 
+def _declares_canon(text: str, canon_name: str) -> bool:
+    lowered_name = canon_name.lower()
+    markers = (
+        f"실제 정본은 `{lowered_name}`",
+        f"실제 상위 정책 정본은 `{lowered_name}`",
+        f"상위 정책 정본: `{lowered_name}`",
+        f"top-level canon is `{lowered_name}`",
+        f"actual top-level canon is `{lowered_name}`",
+    )
+    return any(marker in text for marker in markers)
+
+
+def _declares_self_as_canon(text: str, filename: str) -> bool:
+    lowered_name = filename.lower()
+    if _declares_canon(text, lowered_name):
+        return True
+    if f"이 문서는 이 저장소의 agent 작업 규칙 정본이다." in text:
+        return True
+    return False
+
+
 def _infer_top_level_canon(repo_root: Path) -> tuple[Proposal, Proposal, list[str]]:
     claude = repo_root / "CLAUDE.md"
     agents = repo_root / "AGENTS.md"
@@ -474,7 +495,23 @@ def _infer_top_level_canon(repo_root: Path) -> tuple[Proposal, Proposal, list[st
             questions,
         )
 
-    if agents.exists() and "claude.md" in agents_text and any(token in agents_text for token in ("thin", "얇은", "bridge", "정본")):
+    if agents.exists() and _declares_self_as_canon(agents_text, "AGENTS.md"):
+        reasons.append("`AGENTS.md` explicitly declares itself as the canon.")
+        return (
+            Proposal("`AGENTS.md`", "high", reasons),
+            Proposal("`codex-first`", "high", ["`AGENTS.md` is the declared top-level canon."]),
+            questions,
+        )
+
+    if claude.exists() and _declares_self_as_canon(claude_text, "CLAUDE.md"):
+        reasons.append("`CLAUDE.md` explicitly declares itself as the canon.")
+        return (
+            Proposal("`CLAUDE.md`", "high", reasons),
+            Proposal("`claude-first`", "high", ["`CLAUDE.md` is the declared top-level canon."]),
+            questions,
+        )
+
+    if agents.exists() and _declares_canon(agents_text, "CLAUDE.md"):
         reasons.append("`AGENTS.md` explicitly points to `CLAUDE.md` as the canon.")
         return (
             Proposal("`CLAUDE.md`", "high", reasons),
@@ -482,7 +519,7 @@ def _infer_top_level_canon(repo_root: Path) -> tuple[Proposal, Proposal, list[st
             questions,
         )
 
-    if claude.exists() and "agents.md" in claude_text and any(token in claude_text for token in ("thin", "얇은", "bridge", "정본")):
+    if claude.exists() and _declares_canon(claude_text, "AGENTS.md"):
         reasons.append("`CLAUDE.md` explicitly points to `AGENTS.md` as the canon.")
         return (
             Proposal("`AGENTS.md`", "high", reasons),
