@@ -127,6 +127,7 @@ Karpathy의 gist는 특정 tool constitution보다 wiki 운영에 초점이 있�
 ## Related Docs
 
 - `README.md`
+- `docs/integrations/philosophy-audit.md`
 - `docs/integrations/companion-knowledge-wiki.md`
 - `docs/integrations/agent-stack-topologies.md`
 - `docs/integrations/unknown-repo-onboarding.md`

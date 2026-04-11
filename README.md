@@ -32,6 +32,7 @@ software repo 운영에 맞게 `runtime docs`, `rmem gate`, `bootstrap-assess`, 
 정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
 
 - `docs/integrations/origins-and-deviations.md`
+- `docs/integrations/philosophy-audit.md`
 
 ## 빠른 시작
 
