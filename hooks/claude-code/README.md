@@ -8,13 +8,16 @@ Claude Code에서는 보통 아래 구조를 그대로 유지하는 것이 맞�
 - `.claude/agents/*`
 
 이 레포가 맡는 일은 **runtime memory 문서 세트**와 **runtime sync gate**다.
+mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 함께 본다.
 
 ## 권장 구조
 
 ### Claude Code only
 
 - `CLAUDE.md`를 정본으로 유지한다.
+- agent layer가 아직 없다면 `rmem agent-init --target .`으로 minimal memory starter를 붙일 수 있다.
 - `rmem init`으로 `docs/flows/runtime/*` 세트를 만든다.
+- product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki를 붙인다.
 - push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
 
 ### Claude Code + Codex
@@ -47,10 +50,11 @@ rmem gate --paths \
 - 반복 절차는 `.claude/skills/*`에 둔다.
 - 역할 playbook은 `.claude/agents/*`에 둔다.
 - runtime doc sync 판정은 hook 안에 하드코딩하지 말고 `rmem gate`에 위임한다.
+- knowledge wiki giant note drift는 `rmem knowledge-verify`, `rmem knowledge-lint`로 운영 점검한다.
 - 전체 stale audit는 자동 hook이 아니라 `rmem verify --mode full`로 주기적으로 돈다.
 
 ## 중요한 경계
 
-- 이 레포는 Claude Code 설정 파일을 대신 생성하지 않는다.
-- 이 레포는 `CLAUDE.md`와 `.claude/*`를 다른 형식으로 변환하지 않는다.
+- 이 레포는 full project constitution을 대신 생성하지 않는다.
+- 다만 `rmem agent-init`으로 runtime/knowledge memory starter는 제공할 수 있다.
 - Claude 정본을 Codex에도 그대로 읽게 붙이는 얇은 브리지는 companion repo가 맡고, 이 레포는 runtime 문서와 gate를 맡는다.

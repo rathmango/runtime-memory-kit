@@ -1,0 +1,24 @@
+# Ingest Playbook
+
+## Goal
+
+- 새 source나 새 질문을 wiki에 반영하되 page sprawl과 중복을 줄인다.
+
+## When To Use
+
+- 새로운 기사, call note, spec, user interview, 실험 결과가 들어왔을 때
+
+## Recommended Steps
+
+1. source에서 새로운 claim, constraint, contradiction을 추린다.
+2. 관련 hub (`product/*`, `algorithms/*`, `decisions/*`, `experiments/*`)와 `areas/*`를 먼저 찾는다.
+3. 기존 page를 업데이트할지, 새 page가 필요한지 판단한다.
+4. 큰 investigation이면 `experiments/*`에 별도 note를 만든다.
+5. 어떤 page가 바뀌었는지 `log.md`에 남긴다.
+
+## Guardrails
+
+- raw source는 immutable input으로 남긴다.
+- 같은 내용을 여러 summary page에 복붙하지 않는다.
+- runtime change가 섞여 있으면 runtime docs를 별도 정본으로 같이 갱신한다.
+- legacy deep archive를 옮기는 중이면 `areas/legacy_deep_notes.md`에 먼저 migration map을 만든다.

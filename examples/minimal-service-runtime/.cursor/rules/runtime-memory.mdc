@@ -1,0 +1,16 @@
+---
+description: Runtime memory + companion knowledge wiki reminder
+alwaysApply: true
+---
+
+## Runtime Memory Rule
+
+- 현재 clone/branch runtime truth는 `docs/flows/flow_overview.md`, `docs/flows/runtime/current_runtime.md`, 관련 `docs/flows/runtime/*`에 둔다.
+- runtime-affecting change가 있으면 같은 변경셋에서 runtime docs도 같이 갱신한다.
+- runtime required doc 계산은 rule 텍스트에 하드코딩하지 말고 `rmem gate --paths <changed-paths...>`를 사용한다.
+
+## Companion Knowledge Wiki Rule
+
+- durable product / algorithm / experiment / decision reasoning은 `docs/knowledge/*` 또는 external shared wiki root에 둔다.
+- `current_focus.md`는 짧은 dashboard로 유지하고, 장문 reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
+- branch-local current runtime truth를 knowledge wiki mirror처럼 쓰지 않는다.

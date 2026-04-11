@@ -3,10 +3,13 @@
 이 문서는 `CLAUDE.md`, `.claude/skills/*`, `.claude/agents/*`를 정본으로 쓰는 프로젝트가
 Claude Code, Codex, Cursor를 함께 쓸 때 `runtime-memory-kit`를 어디에 붙여야 하는지 정리한다.
 
+broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
+
 핵심은 두 가지다.
 
 - 정본 브리지는 얇게 유지한다.
 - runtime doc sync 판정은 공용 gate로 모은다.
+- product / algorithm / experiment 지식은 runtime truth와 별도 companion wiki로 둔다.
 
 ## 한 문장 권장안
 
@@ -20,8 +23,10 @@ Claude Code, Codex, Cursor를 함께 쓸 때 `runtime-memory-kit`를 어디에 �
 | 반복 절차 | `.claude/skills/*` | backup, deploy, push 같은 런북 |
 | 역할 playbook | `.claude/agents/*` | classifier, reviewer, writer 같은 역할 문서 |
 | Codex 브리지 | `claude-codex-bridge-kit` | `AGENTS.md`, `.agents/skills`, `.codex/` 최소 연결 |
-| runtime truth | `docs/flows/runtime/*` | 현재 runtime canonical docs |
+| runtime truth | `docs/flows/runtime/*` | 현재 clone/branch runtime docs |
 | runtime gate | `rmem gate` | 같은 변경셋에 필요한 문서가 들어왔는지 검사 |
+| companion knowledge wiki | `docs/knowledge/*` 또는 외부 Obsidian/wiki root | product, algorithm, experiment, decision의 durable synthesis |
+| optional agent memory starter | `rmem agent-init` | claude-first memory read-order starter |
 | 전체 audit | `rmem discover --mode full`, `rmem verify --mode full` | coverage / stale 점검 |
 
 ## 환경별 권장 패턴
@@ -29,20 +34,26 @@ Claude Code, Codex, Cursor를 함께 쓸 때 `runtime-memory-kit`를 어디에 �
 ### 1. Claude Code only
 
 - `CLAUDE.md`, `.claude/skills/*`, `.claude/agents/*`를 그대로 정본으로 유지한다.
+- agent layer가 아직 없다면 `rmem agent-init --target .`으로 minimal memory starter를 붙일 수 있다.
 - `rmem init`으로 runtime memory 세트를 생성한다.
+- product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki`나 `rmem knowledge-init`으로 companion wiki를 붙인다.
 - push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
 
 ### 2. Codex only
 
 - Claude 정본이 없는 프로젝트면 bridge kit 없이도 `runtime-memory-kit`만 바로 쓸 수 있다.
 - Claude 정본이 이미 있는 프로젝트면 `claude-codex-bridge-kit`를 먼저 붙인다.
+- agent layer starter가 필요하면 `rmem agent-init --target .` 결과를 참고해 `AGENTS.md`, `CLAUDE.md`, skill read-order를 만든다.
 - Codex hook / wrapper는 `rmem gate`만 호출하게 얇게 둔다.
+- companion knowledge wiki는 Codex가 읽게 해도 되지만, hook 차단 로직에 같은 규칙을 하드코딩하지 않는다.
 
 ### 3. Claude Code + Codex
 
 - 정본은 Claude 쪽으로 고정한다.
 - Codex는 bridge kit로 얇게 붙인다.
 - runtime gate는 둘 다 같은 `rmem gate`를 호출하게 맞춘다.
+- companion knowledge wiki는 둘 다 읽어도 되지만 runtime gate와 역할을 섞지 않는다.
+- companion knowledge wiki는 `rmem knowledge-lint`로 운영 lint를 돌리고, `current_focus.md` giant note를 방치하지 않는다.
 - 이 구조면 `CLAUDE.md`와 `AGENTS.md`를 둘 다 장문 정본으로 키우는 drift를 피할 수 있다.
 
 ### 4. Cursor + Claude/Codex 혼합
@@ -64,20 +75,26 @@ Claude Code, Codex, Cursor를 함께 쓸 때 `runtime-memory-kit`를 어디에 �
 - `CLAUDE.md`를 다른 형식으로 자동 변환
 - `.claude/skills/*`를 `.agents/skills`로 복붙 복제
 - `.claude/agents/*` 전체를 한 번에 native custom agent로 승격
+- 모든 code change를 companion knowledge wiki update로 자동 강제
 
 ## 추천 도입 순서
 
 1. `CLAUDE.md`와 `.claude/*`를 정본으로 확정한다.
 2. Codex까지 같이 쓰면 `claude-codex-bridge-kit`로 얇은 브리지를 붙인다.
 3. `rmem init`으로 runtime memory 기본 세트를 만든다.
-4. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
-5. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-6. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+4. agent layer starter가 필요하면 `rmem agent-init --target .` 또는 `rmem init --with-agent-stack`을 추가한다.
+5. product/algorithm/experiment knowledge가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`을 추가한다.
+6. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 lint cadence에 넣는다.
+7. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
+8. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
 
 ```bash
-rmem init --target . --preset generic-service
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack
+rmem knowledge-verify --target docs/knowledge
+rmem knowledge-lint --target docs/knowledge
 
 rmem gate --paths \
   web/src/app/page.tsx \
@@ -91,9 +108,20 @@ rmem discover --mode full --write-inventory
 rmem verify --mode full
 ```
 
+## Companion Wiki Rule
+
+- runtime docs는 "서비스가 지금 어떻게 굴러가나"의 정본이다.
+- companion knowledge wiki는 "왜 이렇게 이해하고 있나 / 무엇을 배웠나 / 다음에 무엇을 확인해야 하나"의 durable synthesis 정본이다.
+- cross-project visibility가 중요하면 companion wiki는 shared vault 안 실제 markdown으로 존재해야 한다.
+- 로컬 repo 절대경로를 가리키는 bridge note만으로는 shared visibility를 보장하지 못한다.
+- 여러 clone/branch가 동시에 열릴 수 있으므로 companion wiki를 branch-local current runtime mirror로 쓰지 않는다.
+- clone 없이 기준 상태를 보여줘야 하면 chosen branch snapshot을 별도 publish한다.
+- `rmem agent-init`은 full project constitution generator가 아니라 memory read-order starter다.
+
 ## 같이 보면 좋은 문서
 
 - `README.md`
 - `hooks/codex/README.md`
 - `hooks/claude-code/README.md`
 - `hooks/cursor/README.md`
+- `docs/integrations/companion-knowledge-wiki.md`

@@ -1,0 +1,31 @@
+# CLAUDE.md
+
+이 문서는 이 저장소의 agent 작업 규칙 정본이다.
+
+- `AGENTS.md`는 이 문서를 가리키는 얇은 진입점으로만 유지한다.
+- `.cursor/rules/*.mdc`는 reminder/legacy 참고자료로만 두고, 상위 정책 정본으로 키우지 않는다.
+- 반복 절차는 `.claude/skills/*`에 둔다.
+- agent 레이어 구조 설명은 `docs/agent_overview.md`를 본다.
+
+## Runtime Memory
+
+- 현재 서비스가 어떻게 굴러가는지는 `docs/flows/flow_overview.md`와 `docs/flows/runtime/current_runtime.md`를 정본으로 본다.
+- runtime-affecting change를 만들면 관련 `docs/flows/runtime/flows/*`, `docs/flows/runtime/entities/*`, `docs/flows/runtime/log.md`를 같이 갱신한다.
+- runtime doc sync gate는 project-specific hook 로직에 재하드코딩하지 말고 `rmem gate --paths <changed-paths...>`로 검사한다.
+- 큰 변경 뒤에는 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+
+## Companion Knowledge Wiki
+
+- durable product / algorithm / experiment / decision synthesis는 `docs/knowledge/*` 또는 외부 shared wiki root에 둔다.
+- `current_focus.md`는 짧은 dashboard로 유지하고, 장문 reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
+- runtime truth를 knowledge wiki에 복사하지 않는다.
+- external shared wiki root를 쓰더라도 branch-local current runtime truth는 각 clone의 repo runtime docs가 맡는다.
+- knowledge wiki 구조 확인은 `rmem knowledge-verify --target <wiki-root>`, giant note drift 점검은 `rmem knowledge-lint --target <wiki-root>`로 한다.
+
+## Agent Layer Rule
+
+- 상위 정책 정본: `CLAUDE.md`
+- 반복 절차: `.claude/skills/*`
+- runtime truth: `docs/flows/runtime/*`
+- durable knowledge: `docs/knowledge/*` 또는 external shared wiki root
+- Codex/Cursor integration은 얇게 유지하고 runtime required doc 계산은 `rmem gate`에 위임한다.

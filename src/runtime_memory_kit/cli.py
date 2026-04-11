@@ -5,7 +5,9 @@ import argparse
 from runtime_memory_kit.config import load_project_config
 from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
-from runtime_memory_kit.init_project import run_init
+from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init
+from runtime_memory_kit.knowledge_lint import run_knowledge_lint
+from runtime_memory_kit.knowledge_verify import run_knowledge_verify
 from runtime_memory_kit.scaffold import run_scaffold
 from runtime_memory_kit.verify import run_verifier
 
@@ -19,6 +21,55 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument("--preset", default="react-supabase", help="초기화 preset")
     init_parser.add_argument("--list-presets", action="store_true", help="사용 가능한 preset 목록만 출력한다.")
     init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
+    init_parser.add_argument(
+        "--with-knowledge-wiki",
+        action="store_true",
+        help="repo 안 `docs/knowledge/*` companion wiki 스켈레톤도 같이 만든다.",
+    )
+    init_parser.add_argument(
+        "--with-agent-stack",
+        action="store_true",
+        help="기본 claude-first agent memory starter도 같이 만든다.",
+    )
+    init_parser.add_argument(
+        "--agent-stack",
+        default="claude-first",
+        help="초기화할 agent stack 이름",
+    )
+
+    knowledge_init_parser = subparsers.add_parser(
+        "knowledge-init",
+        help="LLM companion knowledge wiki 기본 뼈대를 만든다.",
+    )
+    knowledge_init_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
+
+    knowledge_lint_parser = subparsers.add_parser(
+        "knowledge-lint",
+        help="companion knowledge wiki가 giant current_focus note로 무너지지 않았는지 점검한다.",
+    )
+    knowledge_lint_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    knowledge_lint_parser.add_argument(
+        "--focus-max-lines",
+        type=int,
+        default=80,
+        help="current_focus.md 최대 권장 줄 수",
+    )
+
+    knowledge_verify_parser = subparsers.add_parser(
+        "knowledge-verify",
+        help="companion knowledge wiki 기본 구조와 starter note를 검증한다.",
+    )
+    knowledge_verify_parser.add_argument("--target", default=".", help="knowledge wiki root")
+
+    agent_init_parser = subparsers.add_parser(
+        "agent-init",
+        help="claude-first agent memory starter를 프로젝트에 만든다.",
+    )
+    agent_init_parser.add_argument("--target", default=".", help="프로젝트 루트")
+    agent_init_parser.add_argument("--stack", default="claude-first", help="agent stack 이름")
+    agent_init_parser.add_argument("--list-stacks", action="store_true", help="사용 가능한 agent stack 목록만 출력한다.")
+    agent_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
 
     discover_parser = subparsers.add_parser("discover", help="runtime surface coverage를 계산한다.")
     discover_parser.add_argument("--mode", choices=("targeted", "full"), required=True)
@@ -66,6 +117,34 @@ def main() -> int:
             preset=args.preset,
             force=args.force,
             list_presets=args.list_presets,
+            with_knowledge_wiki=args.with_knowledge_wiki,
+            with_agent_stack=args.with_agent_stack,
+            agent_stack=args.agent_stack,
+        )
+        print(output)
+        return status
+
+    if args.command == "knowledge-init":
+        status, output = run_knowledge_init(target=args.target, force=args.force)
+        print(output)
+        return status
+
+    if args.command == "knowledge-lint":
+        status, output = run_knowledge_lint(target=args.target, focus_max_lines=args.focus_max_lines)
+        print(output)
+        return status
+
+    if args.command == "knowledge-verify":
+        status, output = run_knowledge_verify(target=args.target)
+        print(output)
+        return status
+
+    if args.command == "agent-init":
+        status, output = run_agent_init(
+            target=args.target,
+            stack=args.stack,
+            force=args.force,
+            list_stacks=args.list_stacks,
         )
         print(output)
         return status

@@ -2,6 +2,7 @@
 
 `runtime-memory-kit`은 Codex hook 로직을 직접 소유하지 않는다.
 대신 Codex가 호출할 **공용 gate command**를 제공한다.
+mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 함께 본다.
 
 ## 역할 분리
 
@@ -11,8 +12,10 @@
 즉 Codex 통합의 권장 구조는 아래와 같다.
 
 1. bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/config.toml` 최소 브리지를 붙인다.
-2. Codex hook이나 wrapper script에서 `rmem gate`를 호출한다.
-3. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
+2. agent layer가 아직 없다면 `rmem agent-init --target .` 결과를 참고해 memory read-order를 붙인다.
+3. Codex hook이나 wrapper script에서 `rmem gate`를 호출한다.
+4. knowledge wiki를 같이 쓰면 `rmem knowledge-verify`, `rmem knowledge-lint`도 cadence에 넣는다.
+5. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
 
 ## 최소 호출 패턴
 
@@ -54,6 +57,7 @@ rmem gate --paths \
 ## Mixed Service 권장 패턴
 
 - runtime truth는 repo `docs/flows/runtime/*`에 둔다.
+- durable product/algorithm reasoning은 `docs/knowledge/*` 또는 external shared wiki root에 둔다.
 - 외부 Obsidian, operation journal, deploy log는 별도 adapter 또는 wrapper에서 다룬다.
 - Codex hook은 얇게 유지하고 `rmem gate` 호출만 담당하게 한다.
 - 전체 stale audit는 hook이 아니라 사람이 `rmem verify --mode full`로 별도 실행한다.

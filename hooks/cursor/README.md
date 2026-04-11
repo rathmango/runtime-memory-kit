@@ -2,10 +2,12 @@
 
 Cursor에서는 `.cursor/rules/*.mdc`가 instruction layer다.
 하지만 runtime doc sync를 **실제로 강제**하려면 rule 텍스트만으로는 부족하고, 실행단에서 `rmem gate`를 호출하는 구조가 필요하다.
+mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 함께 본다.
 
 ## 권장 구조
 
 - 프로젝트의 runtime truth는 `docs/flows/runtime/*`에 둔다.
+- durable product/algorithm reasoning은 `docs/knowledge/*` 또는 external shared wiki root에 둔다.
 - Cursor project rule은 "언제 `rmem gate`를 실행해야 하는가"를 설명하는 얇은 규칙으로 둔다.
 - 실제 차단은 push / deploy / migration wrapper, pre-push hook, repo script, CI 같은 실행단에서 한다.
 
@@ -43,4 +45,5 @@ rmem gate --paths \
 
 - `.cursor/rules`에는 상위 정책과 실행 타이밍만 둔다.
 - runtime required doc 계산은 `update_map.json`이 맡고, Cursor rule 안에 하드코딩하지 않는다.
+- giant `current_focus` drift와 starter page missing 상태는 `rmem knowledge-verify`, `rmem knowledge-lint`로 본다.
 - 전체 stale audit는 `rmem verify --mode full`, 전체 coverage audit는 `rmem discover --mode full --write-inventory`로 별도 실행한다.

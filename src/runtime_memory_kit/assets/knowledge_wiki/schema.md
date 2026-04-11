@@ -1,0 +1,58 @@
+# Knowledge Schema
+
+## Purpose
+
+- 이 wiki는 raw source를 그대로 쌓는 곳이 아니라, LLM과 사람이 함께 유지하는 synthesis layer다.
+
+## Canonical Split
+
+- raw sources: 기사, 회의록, call note, spec, 리서치 문서 같은 immutable input
+- companion knowledge wiki: product, algorithm, experiment, decision의 living synthesis
+- runtime docs: 현재 clone/branch service path와 side effect의 executable truth
+- published snapshot (optional): clone 없이 공유할 기준 브랜치 baseline
+
+`runtime-memory-kit`와 같이 쓰는 경우 runtime docs는 `docs/flows/runtime/*`에 두고, 이 wiki는 그 위에서 왜/무엇을 배웠는지를 축적하는 용도로 쓴다.
+여러 clone/branch가 동시에 열릴 수 있으므로 이 wiki를 branch-local current runtime mirror처럼 취급하지 않는다.
+
+## Hub Roles
+
+- `product/README.md`
+  - primary user flow, product surface, operator/job-to-be-done entry
+- `algorithms/README.md`
+  - model/analysis/system contract entry
+- `decisions/README.md`
+  - active chosen stance와 revisit signal entry
+- `experiments/README.md`
+  - scoped investigation timeline entry
+
+## Page Rules
+
+- `current_focus.md`는 짧은 dashboard다.
+- `areas/*`는 durable summary page다.
+- `decisions/*`는 현재 채택한 판단과 revisit signal을 적는다.
+- `experiments/*`는 한 번의 시도에 대해 problem, hypothesis, change, outcome을 남긴다.
+- `log.md`는 append-only다.
+
+## Linking Rules
+
+- experiment는 관련 area/decision을 링크한다.
+- decision은 어떤 evidence나 experiment에서 올라왔는지 링크한다.
+- area는 중복 page를 늘리기보다 기존 page를 업데이트하는 쪽을 우선한다.
+
+## Update Protocol
+
+1. 새 source, 질문, 실험 결과를 읽는다.
+2. 기존 `areas/*`나 `decisions/*`를 먼저 업데이트한다.
+3. 필요하면 새 `experiments/*` note를 만든다.
+4. 중요한 변화를 `log.md`에 남긴다.
+5. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
+6. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
+
+## Anti-Patterns
+
+- runtime docs를 여기로 복사해서 두 군데서 정본처럼 유지하는 것
+- `current_focus.md`를 giant session note로 키우는 것
+- branch-local current runtime을 이 wiki에 live mirror하려는 것
+- decision이 바뀌었는데 예전 page를 그대로 방치하는 것
+- experiment 결과가 durable rule로 승격됐는데 `areas/*`에 반영하지 않는 것
+- hub 없이 page를 계속 추가해 읽기 순서가 사라지는 것

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Optional
 
 
 @dataclass
@@ -13,8 +13,11 @@ class InitResult:
     skipped: list[str]
 
 
+ASSETS_ROOT = files("runtime_memory_kit") / "assets"
+
+
 def available_presets() -> list[str]:
-    presets_root = files("runtime_memory_kit") / "assets" / "presets"
+    presets_root = ASSETS_ROOT / "presets"
     names: list[str] = []
     suffix = ".runtime-memory.config.json"
     for child in presets_root.iterdir():
@@ -26,6 +29,13 @@ def available_presets() -> list[str]:
     return sorted(names)
 
 
+def available_agent_stacks() -> list[str]:
+    stacks_root = ASSETS_ROOT / "agent_stacks"
+    if not stacks_root.is_dir():
+        return []
+    return sorted(child.name for child in stacks_root.iterdir() if child.is_dir())
+
+
 def iter_asset_files(root, prefix: Path = Path()) -> Iterable[tuple[Path, object]]:
     for child in root.iterdir():
         next_prefix = prefix / child.name
@@ -35,8 +45,14 @@ def iter_asset_files(root, prefix: Path = Path()) -> Iterable[tuple[Path, object
             yield next_prefix, child
 
 
-def copy_default_assets(target_root: Path, force: bool) -> InitResult:
-    assets_root = files("runtime_memory_kit") / "assets" / "default"
+def merge_init_results(base: InitResult, extra: InitResult) -> None:
+    base.created.extend(extra.created)
+    base.overwritten.extend(extra.overwritten)
+    base.skipped.extend(extra.skipped)
+
+
+def copy_asset_bundle(target_root: Path, bundle_name: str | Path, force: bool) -> InitResult:
+    assets_root = ASSETS_ROOT / bundle_name
     result = InitResult(created=[], overwritten=[], skipped=[])
     for relative_path, asset_file in iter_asset_files(assets_root):
         target_path = target_root / relative_path
@@ -54,9 +70,21 @@ def copy_default_assets(target_root: Path, force: bool) -> InitResult:
     return result
 
 
+def copy_default_assets(target_root: Path, force: bool) -> InitResult:
+    return copy_asset_bundle(target_root=target_root, bundle_name="default", force=force)
+
+
+def copy_knowledge_wiki_assets(target_root: Path, force: bool) -> InitResult:
+    return copy_asset_bundle(target_root=target_root, bundle_name="knowledge_wiki", force=force)
+
+
+def copy_agent_stack_assets(target_root: Path, stack: str, force: bool) -> InitResult:
+    return copy_asset_bundle(target_root=target_root, bundle_name=Path("agent_stacks") / stack, force=force)
+
+
 def write_preset_config(target_root: Path, preset: str, force: bool, result: InitResult) -> None:
     preset_name = f"{preset}.runtime-memory.config.json"
-    asset_path = files("runtime_memory_kit") / "assets" / "presets" / preset_name
+    asset_path = ASSETS_ROOT / "presets" / preset_name
     target_path = target_root / "runtime-memory.config.json"
 
     existed_before = target_path.exists()
@@ -71,11 +99,42 @@ def write_preset_config(target_root: Path, preset: str, force: bool, result: Ini
         result.created.append(target_path.as_posix())
 
 
-def run_init(target: str, preset: str, force: bool = False, list_presets: bool = False) -> tuple[int, str]:
+def format_init_output(
+    title: str,
+    target_root: Path,
+    result: InitResult,
+    extra_lines: Optional[list[str]] = None,
+) -> str:
+    lines = [title, f"- target: {target_root.as_posix()}"]
+    if extra_lines:
+        lines.extend(extra_lines)
+    lines.append(f"- created: {len(result.created)}")
+    lines.extend(f"  - {path}" for path in result.created)
+    lines.append(f"- overwritten: {len(result.overwritten)}")
+    lines.extend(f"  - {path}" for path in result.overwritten)
+    lines.append(f"- skipped: {len(result.skipped)}")
+    lines.extend(f"  - {path}" for path in result.skipped)
+    return "\n".join(lines)
+
+
+def run_init(
+    target: str,
+    preset: str,
+    force: bool = False,
+    list_presets: bool = False,
+    with_knowledge_wiki: bool = False,
+    with_agent_stack: bool = False,
+    agent_stack: str = "claude-first",
+) -> tuple[int, str]:
     presets = available_presets()
+    agent_stacks = available_agent_stacks()
     if list_presets:
         lines = ["available runtime-memory presets"]
         lines.extend(f"- {name}" for name in presets)
+        if agent_stacks:
+            lines.append("")
+            lines.append("available agent stacks")
+            lines.extend(f"- {name}" for name in agent_stacks)
         return 0, "\n".join(lines)
 
     if preset not in presets:
@@ -83,16 +142,54 @@ def run_init(target: str, preset: str, force: bool = False, list_presets: bool =
         lines.extend(f"- {name}" for name in presets)
         return 1, "\n".join(lines)
 
+    if with_agent_stack and agent_stack not in agent_stacks:
+        lines = [f"지원하지 않는 agent stack 입니다: {agent_stack}", "available agent stacks:"]
+        lines.extend(f"- {name}" for name in agent_stacks)
+        return 1, "\n".join(lines)
+
     target_root = Path(target).expanduser().resolve()
     target_root.mkdir(parents=True, exist_ok=True)
     result = copy_default_assets(target_root, force=force)
     write_preset_config(target_root, preset=preset, force=force, result=result)
+    if with_knowledge_wiki:
+        knowledge_root = target_root / "docs" / "knowledge"
+        merge_init_results(result, copy_knowledge_wiki_assets(knowledge_root, force=force))
+    if with_agent_stack:
+        merge_init_results(result, copy_agent_stack_assets(target_root, stack=agent_stack, force=force))
 
-    lines = [f"runtime memory init", f"- target: {target_root.as_posix()}", f"- preset: {preset}"]
-    lines.append(f"- created: {len(result.created)}")
-    lines.extend(f"  - {path}" for path in result.created)
-    lines.append(f"- overwritten: {len(result.overwritten)}")
-    lines.extend(f"  - {path}" for path in result.overwritten)
-    lines.append(f"- skipped: {len(result.skipped)}")
-    lines.extend(f"  - {path}" for path in result.skipped)
-    return 0, "\n".join(lines)
+    extra_lines = [f"- preset: {preset}"]
+    if with_knowledge_wiki:
+        extra_lines.append("- companion knowledge wiki: docs/knowledge")
+    if with_agent_stack:
+        extra_lines.append(f"- agent stack: {agent_stack}")
+    return 0, format_init_output("runtime memory init", target_root, result, extra_lines=extra_lines)
+
+
+def run_knowledge_init(target: str, force: bool = False) -> tuple[int, str]:
+    target_root = Path(target).expanduser().resolve()
+    target_root.mkdir(parents=True, exist_ok=True)
+    result = copy_knowledge_wiki_assets(target_root, force=force)
+    return 0, format_init_output("knowledge wiki init", target_root, result)
+
+
+def run_agent_init(
+    target: str,
+    stack: str = "claude-first",
+    force: bool = False,
+    list_stacks: bool = False,
+) -> tuple[int, str]:
+    stacks = available_agent_stacks()
+    if list_stacks:
+        lines = ["available agent stacks"]
+        lines.extend(f"- {name}" for name in stacks)
+        return 0, "\n".join(lines)
+
+    if stack not in stacks:
+        lines = [f"지원하지 않는 agent stack 입니다: {stack}", "available agent stacks:"]
+        lines.extend(f"- {name}" for name in stacks)
+        return 1, "\n".join(lines)
+
+    target_root = Path(target).expanduser().resolve()
+    target_root.mkdir(parents=True, exist_ok=True)
+    result = copy_agent_stack_assets(target_root, stack=stack, force=force)
+    return 0, format_init_output("agent stack init", target_root, result, extra_lines=[f"- stack: {stack}"])

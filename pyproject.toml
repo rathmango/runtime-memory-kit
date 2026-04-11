@@ -21,5 +21,14 @@ rmem = "runtime_memory_kit.cli:main"
 package-dir = {"" = "src"}
 include-package-data = true
 
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["runtime_memory_kit*"]
+
 [tool.setuptools.package-data]
-runtime_memory_kit = ["assets/**/*"]
+runtime_memory_kit = [
+  "assets/**/*",
+  "assets/**/.claude/**/*",
+  "assets/**/.cursor/**/*",
+  "assets/**/.codex/**/*"
+]
