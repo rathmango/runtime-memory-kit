@@ -111,7 +111,7 @@ companion wiki에 둘 것:
 repo 안에 둘 경우:
 
 ```bash
-rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources
 rmem bootstrap-assess --repo-root . --target docs/knowledge
 ```
 
@@ -119,6 +119,7 @@ rmem bootstrap-assess --repo-root . --target docs/knowledge
 
 ```bash
 rmem knowledge-init --target ~/vaults/my-project-wiki
+rmem source-init --target ~/vaults/my-project-sources
 rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 ```
 
@@ -157,6 +158,14 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 - `experiments/knowledge_wiki_bootstrap.md`
 - `experiments/agent_stack_bootstrap.md`
 
+repo 안 source provenance도 같이 운영하려면 아래 raw source library를 같이 둔다.
+
+- `raw/README.md`
+- `raw/inbox/README.md`
+- `raw/sources/README.md`
+- `raw/sources/SOURCE_TEMPLATE.md`
+- `raw/assets/README.md`
+
 이후 assessment-generated 파일:
 
 - `bootstrap_assessment.md`
@@ -164,6 +173,7 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 ## 운영 규칙
 
 - runtime gate는 runtime docs만 검사한다.
+- raw sources는 immutable input lane으로 두고, synthesis는 wiki와 runtime docs로 승격한다.
 - companion wiki는 same-changeset hard gate보다 ingest/query/lint cadence로 운영한다.
 - `current_focus.md`는 짧은 dashboard로 유지한다. 길어지기 시작하면 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
 - starter hub `product/*`, `algorithms/*`와 starter `areas/*`, `decisions/*`, `experiments/*`는 샘플이 아니라 첫 durable promotion target으로 유지한다.

@@ -9,6 +9,7 @@
 - 이 구조는 Andrej Karpathy의 `LLM Wiki`가 제안한 raw sources / wiki / schema 운영 패턴에서 직접적인 영감을 받았다.
 - 동시에 Graphiti가 강조하는 temporal context / provenance 관점도 받아들여, "지금 무엇이 사실인가"와 "그걸 왜 그렇게 믿는가"를 분리해 남기려 한다.
 - 다만 software repo에서는 branch-local executable truth가 따로 필요하므로, `runtime-memory-kit`는 raw source와 companion wiki 사이에 `runtime docs` 레이어를 추가한다.
+- `runtime-memory-kit`를 같이 쓰면 raw source library는 `rmem source-init --target raw` 또는 `rmem init --with-raw-sources`로 scaffold할 수 있다.
 
 ## Canonical Split
 

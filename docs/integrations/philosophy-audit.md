@@ -18,7 +18,7 @@
 - `LLM Wiki` 철학에는 **강하게 정렬**되어 있다.
 - `Graphiti` 철학에는 **문제 설정 수준에서는 정렬**, 구현 수준에서는 **부분 정렬**이다.
 - 가장 큰 intentional deviation은 `runtime docs + same-changeset gate`를 별도 core로 둔 점이다.
-- 가장 큰 current gap은 `raw sources`와 `knowledge query/lint`가 아직 first-class tool layer로 약하다는 점이다.
+- `raw sources`는 이제 first-class scaffold가 됐고, 남은 큰 gap은 richer `knowledge query/lint`와 structured provenance 쪽이다.
 
 ## Scorecard
 
@@ -33,6 +33,10 @@
 
 - `raw sources / runtime docs / companion wiki / agent schema` split을 명시한다.
   - Karpathy의 `raw sources / wiki / schema`를 software repo에 맞게 확장한 형태다.
+- raw sources를 실제 scaffold/CLI로 제공한다.
+  - `rmem source-init`
+  - `rmem init --with-raw-sources`
+  - `raw/inbox`, `raw/sources`, `raw/assets`, `SOURCE_TEMPLATE.md`
 - `schema`를 실제 운영 config로 쓴다.
   - `CLAUDE.md`, `AGENTS.md`, wiki `schema.md`, starter skill이 read-order와 update rule을 정한다.
 - `index.md`와 `log.md`를 special file로 둔다.
@@ -44,8 +48,8 @@
 
 ### Where We Are Only Partially There
 
-- raw sources가 아직 first-class scaffold는 아니다.
-  - 개념은 문서에 있지만 `raw/` 또는 `sources/` bundle과 ingest CLI는 아직 없다.
+- source ingest automation은 아직 가볍다.
+  - `raw/*` scaffold는 생겼지만 dedupe, staleness, inbox aging, promotion health-check는 아직 없다.
 - query tooling이 아직 약하다.
   - 현재는 `index.md`와 manual reading을 전제로 하고, wiki search/query CLI는 없다.
 - lint가 Karpathy가 말한 full health-check 수준까지는 아니다.
@@ -56,7 +60,7 @@
 
 현재 `runtime-memory-kit`는
 Karpathy식 `LLM Wiki`를 **구조와 운영 패턴 측면에서는 꽤 충실하게 계승**하고 있다.
-다만 `raw source ingest`와 `semantic wiki maintenance`는 아직 lighter-weight하다.
+다만 `source ingest automation`과 `semantic wiki maintenance`는 아직 lighter-weight하다.
 
 ## 2. Audit Against Graphiti
 
@@ -133,24 +137,25 @@ unknown repo에서 LLM이 멈추지 않게
 
 아래 네 개가 지금 가장 큰 gap이다.
 
-1. raw sources layer가 optional convention이지 first-class scaffold가 아니다.
-2. knowledge lint가 contradiction/orphan/staleness/backlink 검사까지는 못 한다.
-3. knowledge query/search tooling이 없다.
-4. provenance가 structured temporal model이 아니라 문서 규율 수준에 머문다.
+1. knowledge lint가 contradiction/orphan/staleness/backlink 검사까지는 못 한다.
+2. knowledge query/search tooling이 없다.
+3. provenance가 structured temporal model이 아니라 문서 규율 수준에 머문다.
+4. raw source inbox/promote health-check가 없다.
 
 ## 5. Suggested Next Upgrades
 
 reference 철학에 더 가까워지려면 다음 순서가 좋다.
 
-1. optional `raw/` 또는 `sources/` scaffold와 source ingest convention 추가
-2. `knowledge-lint` 확장
+1. `knowledge-lint` 확장
    - orphan page
    - missing backlinks
    - stale decision / stale experiment references
-3. `knowledge search/query` CLI 또는 local markdown search integration 추가
-4. optional provenance frontmatter / citation convention 추가
-5. optional temporal claim schema 추가
+2. `knowledge search/query` CLI 또는 local markdown search integration 추가
+3. optional provenance frontmatter / citation convention 추가
+4. optional temporal claim schema 추가
    - 예: status, superseded_by, last_confirmed_at
+5. raw source inbox aging / promotion lint 추가
+   - 예: 오래 방치된 inbox note, attachment without source record
 
 ## Bottom Line
 

@@ -78,6 +78,10 @@ def copy_knowledge_wiki_assets(target_root: Path, force: bool) -> InitResult:
     return copy_asset_bundle(target_root=target_root, bundle_name="knowledge_wiki", force=force)
 
 
+def copy_raw_sources_assets(target_root: Path, force: bool) -> InitResult:
+    return copy_asset_bundle(target_root=target_root, bundle_name="raw_sources", force=force)
+
+
 def copy_agent_stack_assets(target_root: Path, stack: str, force: bool) -> InitResult:
     return copy_asset_bundle(target_root=target_root, bundle_name=Path("agent_stacks") / stack, force=force)
 
@@ -123,6 +127,7 @@ def run_init(
     force: bool = False,
     list_presets: bool = False,
     with_knowledge_wiki: bool = False,
+    with_raw_sources: bool = False,
     with_agent_stack: bool = False,
     agent_stack: str = "claude-first",
 ) -> tuple[int, str]:
@@ -154,6 +159,9 @@ def run_init(
     if with_knowledge_wiki:
         knowledge_root = target_root / "docs" / "knowledge"
         merge_init_results(result, copy_knowledge_wiki_assets(knowledge_root, force=force))
+    if with_raw_sources:
+        raw_root = target_root / "raw"
+        merge_init_results(result, copy_raw_sources_assets(raw_root, force=force))
     if with_agent_stack:
         merge_init_results(result, copy_agent_stack_assets(target_root, stack=agent_stack, force=force))
 
@@ -163,6 +171,9 @@ def run_init(
         extra_lines.append(
             f"- next: rmem bootstrap-assess --repo-root {target_root.as_posix()} --target {knowledge_root.as_posix()}"
         )
+    if with_raw_sources:
+        extra_lines.append("- raw source library: raw")
+        extra_lines.append("- source flow: drop fresh inputs into raw/inbox, promote curated immutable records into raw/sources")
     if with_agent_stack:
         extra_lines.append(f"- agent stack: {agent_stack}")
     return 0, format_init_output("runtime memory init", target_root, result, extra_lines=extra_lines)
@@ -178,6 +189,20 @@ def run_knowledge_init(target: str, force: bool = False) -> tuple[int, str]:
         result,
         extra_lines=[
             "- next: run `rmem bootstrap-assess --repo-root <project-root> --target <this-root>` from the project repo",
+        ],
+    )
+
+
+def run_source_init(target: str, force: bool = False) -> tuple[int, str]:
+    target_root = Path(target).expanduser().resolve()
+    target_root.mkdir(parents=True, exist_ok=True)
+    result = copy_raw_sources_assets(target_root, force=force)
+    return 0, format_init_output(
+        "raw source init",
+        target_root,
+        result,
+        extra_lines=[
+            "- source flow: capture fresh immutable inputs in inbox/, promote curated records to sources/, keep attachments in assets/",
         ],
     )
 

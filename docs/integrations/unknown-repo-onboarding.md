@@ -15,7 +15,7 @@ unknown repo에서는 사람이 처음부터 다 정하기보다 먼저 broad bo
 repo-local knowledge root를 쓸 경우:
 
 ```bash
-rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources
 rmem bootstrap-assess --repo-root . --target docs/knowledge
 ```
 
@@ -23,6 +23,7 @@ external shared wiki root를 쓸 경우:
 
 ```bash
 rmem knowledge-init --target <shared-wiki-root>
+rmem source-init --target raw
 rmem bootstrap-assess --repo-root . --target <shared-wiki-root>
 ```
 
@@ -45,7 +46,7 @@ rmem bootstrap-assess --repo-root . --target <shared-wiki-root>
 처음에는 넓게 부트스트랩한 뒤 나중에 좁히는 편이 빠르다.
 
 ```bash
-rmem init --target . --preset generic-service --with-knowledge-wiki
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources
 rmem bootstrap-assess --repo-root . --target docs/knowledge
 rmem agent-init --target . --stack claude-first
 # or
@@ -84,6 +85,7 @@ rmem agent-init --target . --stack codex-first
 ## 4. Knowledge Wiki First Slice
 
 knowledge wiki는 처음부터 세부 note를 많이 만드는 것보다 assessment가 seed 한 starter page를 실제 working canon으로 쓰는 편이 낫다.
+source-heavy project라면 raw source lane도 첫날 같이 만든다.
 
 최소한 아래는 첫날 채운다.
 
@@ -163,6 +165,7 @@ rmem knowledge-lint --target <wiki-root>
 - runtime docs와 knowledge wiki 역할 분리가 명확하다.
 - `current_focus.md`가 giant note가 아니다.
 - `discover`, `verify`, `knowledge-verify`, `knowledge-lint`가 모두 clean이다.
+- raw source lane이 비어도 괜찮지만, source-heavy project면 `raw/inbox`와 `raw/sources` 구분이 있다.
 - wrapper, hook, CI 중 적어도 하나가 `rmem gate`를 호출한다.
 - starter durable page가 실제 프로젝트 의미로 한 번 이상 채워져 있다.
 

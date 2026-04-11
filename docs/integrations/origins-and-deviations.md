@@ -23,6 +23,10 @@
 ## What We Keep From LLM Wiki
 
 - raw sources / maintained knowledge / schema를 분리한다.
+- raw sources layer를 optional convention이 아니라 first-class scaffold로 둔다.
+  - `rmem source-init`
+  - `rmem init --with-raw-sources`
+  - `raw/inbox`, `raw/sources`, `raw/assets`
 - LLM이 임의 scratchpad를 키우는 대신, 명시된 schema와 read-order를 따라 wiki를 유지하게 한다.
 - `index.md`와 `log.md`를 special file로 둔다.
 - ingest / query / lint cadence를 explicit workflow로 둔다.
@@ -111,6 +115,7 @@ Karpathy의 gist는 특정 tool constitution보다 wiki 운영에 초점이 있�
 
 - Graphiti에서 `temporal / provenance / evolving truth` 철학을 가져오고
 - LLM Wiki에서 `raw/wiki/schema + index/log + ingest/query/lint` 운영 모델을 가져온 뒤
+- software repo에서 raw source provenance가 비지 않도록 optional `raw/*` scaffold를 붙이고
 - software repo 운영에 맞게 `runtime docs`, `same-changeset gate`, `bootstrap assessment`, `mixed-agent canon`을 추가한 형태다.
 
 ## Self-Audit Checklist

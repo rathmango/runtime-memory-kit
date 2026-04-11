@@ -12,6 +12,7 @@
 ## Change
 
 - `index.md`, `runtime_bridge.md`, `log.md`, hub `product/*`, `algorithms/*`, starter `areas/*`, `decisions/*`, `experiments/*`를 같이 seed 한다.
+- 필요하면 `raw/*` source layer도 first-class scaffold로 같이 둔다.
 
 ## Evidence
 
@@ -22,6 +23,7 @@
 
 - bootstrap 직후에도 agent가 읽고 업데이트할 실제 page가 생긴다.
 - `current_focus.md` giant note로 무너지지 않게 할 첫 durable target이 생긴다.
+- source -> synthesis -> runtime truth lane separation이 더 명확해진다.
 
 ## Promoted Rule Or Rejection
 

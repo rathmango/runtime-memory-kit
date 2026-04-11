@@ -13,6 +13,7 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 - `docs/flows/runtime/*`
 - `docs/knowledge/*`
 - `docs/knowledge/bootstrap_assessment.md`
+- `raw/*`
 - `docs/agent_overview.md`
 - `CLAUDE.md`
 - `AGENTS.md`
@@ -22,6 +23,7 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 - `init --preset generic-service`로 runtime memory 뼈대를 만든 뒤 프로젝트에 맞게 scan root를 좁힌다.
 - `docs/flows/runtime/*`는 branch-local executable truth를 맡는다.
 - `docs/knowledge/*`는 product / operator-loop / experiment / decision synthesis를 맡는다.
+- `raw/*`는 immutable source input과 attachment provenance lane을 맡는다.
 - `docs/knowledge/bootstrap_assessment.md`는 unknown repo onboarding에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 note다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고 runtime required doc 계산은 `rmem gate`에 맡긴다.
 - 이 fixture는 claude-first starter를 커밋해 둔 예제이고, codex-first는 `rmem agent-init --stack codex-first`로 같은 원리를 적용할 수 있다.
@@ -33,6 +35,7 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 ```bash
 PYTHONPATH=src python3 -m runtime_memory_kit.cli discover --repo-root examples/minimal-service-runtime --mode full --write-inventory
 PYTHONPATH=src python3 -m runtime_memory_kit.cli verify --repo-root examples/minimal-service-runtime --mode full
+PYTHONPATH=src python3 -m runtime_memory_kit.cli source-init --target /tmp/minimal-service-runtime-raw
 PYTHONPATH=src python3 -m runtime_memory_kit.cli bootstrap-assess --repo-root examples/minimal-service-runtime --target docs/knowledge
 PYTHONPATH=src python3 -m runtime_memory_kit.cli knowledge-verify --target examples/minimal-service-runtime/docs/knowledge
 PYTHONPATH=src python3 -m runtime_memory_kit.cli knowledge-lint --target examples/minimal-service-runtime/docs/knowledge

@@ -42,8 +42,9 @@ source .venv/bin/activate
 pip install -e .
 
 rmem init --list-presets
-rmem init --target /path/to/project --preset generic-service --with-knowledge-wiki
+rmem init --target /path/to/project --preset generic-service --with-knowledge-wiki --with-raw-sources
 rmem bootstrap-assess --repo-root /path/to/project --target /path/to/project/docs/knowledge
+rmem source-init --target /path/to/project/raw
 rmem agent-init --list-stacks
 rmem agent-init --target /path/to/project --stack codex-first
 rmem knowledge-verify --target /path/to/project/docs/knowledge
@@ -98,6 +99,14 @@ rmem verify --mode full
 - `docs/knowledge/experiments/knowledge_wiki_bootstrap.md`
 - `docs/knowledge/experiments/agent_stack_bootstrap.md`
 
+선택적으로 `rmem init --with-raw-sources` 또는 `rmem source-init --target ...`를 쓰면 아래 raw source library도 만들 수 있다.
+
+- `raw/README.md`
+- `raw/inbox/README.md`
+- `raw/sources/README.md`
+- `raw/sources/SOURCE_TEMPLATE.md`
+- `raw/assets/README.md`
+
 `rmem bootstrap-assess`를 추가로 실행하면 아래를 생성하거나 갱신한다.
 
 - `docs/knowledge/bootstrap_assessment.md`
@@ -134,8 +143,8 @@ rmem verify --mode full
 rmem init --list-presets
 rmem init --target . --preset react-supabase
 rmem init --target . --preset generic-service
-rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack
-rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent-stack --agent-stack codex-first
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources --with-agent-stack
+rmem init --target . --preset generic-service --with-knowledge-wiki --with-raw-sources --with-agent-stack --agent-stack codex-first
 ```
 
 `generic-service` preset은 mixed service / polyglot repo에서 시작점으로 쓰는 broad bootstrap이다.
@@ -145,6 +154,9 @@ rmem init --target . --preset generic-service --with-knowledge-wiki --with-agent
 repo 밖 Obsidian vault나 별도 knowledge repo에 둘 거면 `rmem knowledge-init --target /path/to/wiki-root`를 따로 호출하면 된다.
 unknown repo면 knowledge wiki를 만든 직후 `rmem bootstrap-assess --repo-root <project-root> --target <wiki-root>`를 실행해
 proposed knowledge root, top-level canon, agent stack, primary flow를 먼저 초안화하는 것을 권장한다.
+
+`--with-raw-sources`는 repo 안 `raw/*` immutable source library scaffold도 같이 만든다.
+raw layer를 repo 밖에 두고 싶으면 `rmem source-init --target /path/to/source-root`를 별도로 호출하면 된다.
 
 `--with-agent-stack`은 built-in memory starter를 같이 만든다.
 기본값은 `claude-first`이고, `--agent-stack codex-first`를 주면 `AGENTS.md` canon 기반 starter를 만든다.
@@ -206,6 +218,20 @@ rmem bootstrap-assess --repo-root . --target ~/vaults/my-project-wiki
 
 이 companion wiki는 product, algorithm, experiment, user intent 같은 누적형 지식을 담는 층이다.
 `rmem gate`는 이 레이어를 same-changeset 차단 대상으로 보지 않는다.
+
+### `rmem source-init`
+
+repo 안 또는 별도 경로에 immutable raw source library의 기본 뼈대를 만든다.
+
+```bash
+rmem source-init --target raw
+rmem source-init --target ~/vaults/my-project-sources
+```
+
+- `inbox/`는 새로 들어온 input staging lane이다.
+- `sources/`는 curated source record의 canonical lane이다.
+- `assets/`는 PDF, CSV, 이미지, transcript export 같은 attachment lane이다.
+- source에서 나온 synthesis는 raw layer가 아니라 companion knowledge wiki와 runtime docs로 승격한다.
 
 ### `rmem agent-init`
 
@@ -293,6 +319,8 @@ rmem gate --paths \
   - claude-first / codex-first 프로젝트가 runtime/knowledge read-order를 빠르게 붙일 수 있게 하는 optional bootstrap layer
 - bootstrap assessment
   - unknown repo에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 onboarding layer
+- raw source library
+  - immutable input, attachment, provenance staging을 위한 optional bootstrap layer
 
 ## 현재 포함 범위
 
@@ -335,7 +363,7 @@ rmem knowledge-lint --target examples/minimal-service-runtime/docs/knowledge
 Next.js + FastAPI + worker 같은 mixed service에서는 아래 흐름을 권장한다.
 
 1. `rmem init --target /path/to/project --preset generic-service`
-2. product/algorithm reasoning도 중요하면 `--with-knowledge-wiki`를 붙인다.
+2. product/algorithm reasoning과 source provenance가 중요하면 `--with-knowledge-wiki --with-raw-sources`를 붙인다.
 3. claude-first 또는 codex-first stack이 필요하면 `--with-agent-stack --agent-stack <stack>` 또는 `rmem agent-init --stack <stack>`을 붙인다.
 4. broad scan root를 프로젝트의 실제 진입점 위주로 좁힌다.
 5. 코드 파일 외 runtime surface는 `surface_inventory.json`에 추가한다.
@@ -357,6 +385,10 @@ runtime memory만으로는 "서비스가 지금 어떻게 굴러가나"는 잡�
   - product, algorithm, experiment, user intent, decision의 living synthesis
 - raw sources
   - 기사, spec, meeting note, research memo 같은 immutable input
+
+repo 안에 raw layer를 두고 싶으면 `rmem init --with-raw-sources` 또는 `rmem source-init --target raw`를 쓴다.
+이 레이어는 `raw/inbox`, `raw/sources`, `raw/assets`로 나뉘고,
+knowledge wiki와 runtime docs가 어디서 왔는지 provenance를 남기는 입력층으로 쓴다.
 
 이 구조는 Karpathy가 제안한 LLM wiki 패턴처럼 raw source와 living wiki를 분리하는 쪽에 가깝다.
 동시에 Graphiti가 강조하는 provenance / evolving truth 관점도 가져와,
@@ -398,8 +430,9 @@ Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion r
 2. repo에 아무 agent layer가 없다면 `rmem agent-init --target . --stack <claude-first|codex-first>`로 memory starter를 먼저 붙여도 된다.
 3. 그 다음 이 레포의 `rmem gate`를 Codex / Claude Code / Cursor의 hook, wrapper script, pre-push gate에서 호출한다.
 4. product/algorithm/experiment 기억이 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki도 붙인다.
-5. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
-6. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
+5. source provenance가 중요하면 `rmem init --with-raw-sources` 또는 `rmem source-init`으로 raw source library도 붙인다.
+6. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
+7. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
 
 환경별 가이드는 아래 문서를 본다.
 

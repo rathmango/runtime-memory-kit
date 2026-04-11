@@ -6,7 +6,7 @@ from runtime_memory_kit.bootstrap_assess import run_bootstrap_assess
 from runtime_memory_kit.config import load_project_config
 from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
-from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init
+from runtime_memory_kit.init_project import run_agent_init, run_init, run_knowledge_init, run_source_init
 from runtime_memory_kit.knowledge_lint import run_knowledge_lint
 from runtime_memory_kit.knowledge_verify import run_knowledge_verify
 from runtime_memory_kit.scaffold import run_scaffold
@@ -28,6 +28,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="repo 안 `docs/knowledge/*` companion wiki 스켈레톤도 같이 만든다.",
     )
     init_parser.add_argument(
+        "--with-raw-sources",
+        action="store_true",
+        help="repo 안 `raw/*` immutable source library scaffold도 같이 만든다.",
+    )
+    init_parser.add_argument(
         "--with-agent-stack",
         action="store_true",
         help="built-in agent memory starter도 같이 만든다.",
@@ -44,6 +49,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     knowledge_init_parser.add_argument("--target", default=".", help="knowledge wiki root")
     knowledge_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
+
+    source_init_parser = subparsers.add_parser(
+        "source-init",
+        help="immutable raw source library 기본 뼈대를 만든다.",
+    )
+    source_init_parser.add_argument("--target", default=".", help="raw source root")
+    source_init_parser.add_argument("--force", action="store_true", help="기존 파일이 있어도 덮어쓴다.")
 
     knowledge_lint_parser = subparsers.add_parser(
         "knowledge-lint",
@@ -136,6 +148,7 @@ def main() -> int:
             force=args.force,
             list_presets=args.list_presets,
             with_knowledge_wiki=args.with_knowledge_wiki,
+            with_raw_sources=args.with_raw_sources,
             with_agent_stack=args.with_agent_stack,
             agent_stack=args.agent_stack,
         )
@@ -144,6 +157,11 @@ def main() -> int:
 
     if args.command == "knowledge-init":
         status, output = run_knowledge_init(target=args.target, force=args.force)
+        print(output)
+        return status
+
+    if args.command == "source-init":
+        status, output = run_source_init(target=args.target, force=args.force)
         print(output)
         return status
 
