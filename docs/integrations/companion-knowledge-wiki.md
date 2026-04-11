@@ -48,6 +48,11 @@ shared wiki가 current runtime mirror처럼 오염되기 쉽기 때문이다.
 - companion knowledge wiki
   - product, algorithm, experiment, decision, user intent의 living synthesis
 
+중요한 runtime/product/algorithm change를 "이번 세션에 뭘 알아냈고 뭘 바꿨는지"까지 남기고 싶다면,
+companion wiki의 `experiments/*` note를 closeout record로 쓰는 것이 자연스럽다.
+이때 `rmem closeout open/check/mark`를 같이 쓰면
+local implementation과 commit / push / deploy / migration lifecycle을 같은 note에 이어서 적을 수 있다.
+
 핵심은 "둘 다 쓰는 것"이 아니라 "같은 사실을 두 군데서 정본처럼 중복 관리하지 않는 것"이다.
 
 ## 언제 이 구조가 맞는가
@@ -99,6 +104,7 @@ companion wiki에 둘 것:
 - 알고리즘 reasoning과 실패 사례
 - 실험 노트와 promoted rule
 - user intent, decision, revisit signal
+- important change/finding closeout과 release lifecycle trace
 
 두 곳 모두에 두지 말 것:
 
@@ -177,11 +183,20 @@ starter durable note에는 기본 metadata가 같이 들어간다.
 - `sources`
 - 필요 시 `superseded_by`
 
+code-affecting experiment나 important closeout slice에는 optional delivery metadata를 더 붙일 수 있다.
+
+- `delivery_status`
+- `deployment_status`
+- `migration_status`
+- `change_paths`
+- `commits`, `pushes`, `deployments`, `migrations`
+
 ## 운영 규칙
 
 - runtime gate는 runtime docs만 검사한다.
 - raw sources는 immutable input lane으로 두고, synthesis는 wiki와 runtime docs로 승격한다.
 - companion wiki는 same-changeset hard gate보다 ingest/query/lint cadence로 운영한다.
+- 다만 중요한 change/finding은 `experiments/*` closeout note로 남기고, commit/push/deploy/migration 여부를 같은 note metadata로 이어서 추적하는 편이 좋다.
 - durable `areas/*`, `decisions/*`, `experiments/*` note에는 lightweight metadata를 둔다.
   - `status`
   - `last_confirmed_at`
@@ -192,6 +207,7 @@ starter durable note에는 기본 metadata가 같이 들어간다.
 - unknown repo에서는 `rmem bootstrap-assess`를 먼저 돌리고, low-confidence question은 durable note를 키우기 전에 사용자에게 확인한다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고, runtime required doc 계산은 `rmem gate`에 모은다.
 - 큰 실험이나 중요한 판단 변경이 있으면 `areas/*`, `decisions/*`, `experiments/*`를 갱신하고 `log.md`에 남긴다.
+- 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 commit/push/deploy/migration wrapper와 같이 쓴다.
 - runtime behavior가 바뀌었다면 companion wiki만 고치지 말고 runtime docs도 함께 갱신한다.
 - 필요하면 `rmem knowledge-verify --target <wiki-root>`로 기본 구조와 starter page 존재 여부를 먼저 확인한다.
 - 필요하면 `rmem knowledge-lint --target <wiki-root>`로 giant current_focus / missing promotion 상태를 점검한다.

@@ -1,7 +1,7 @@
 # Codex Hook Integration
 
 `runtime-memory-kit`은 Codex hook 로직을 직접 소유하지 않는다.
-대신 Codex가 호출할 **공용 gate command**를 제공한다.
+대신 Codex가 호출할 **공용 gate / closeout command**를 제공한다.
 mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 함께 본다.
 
 ## 역할 분리
@@ -14,15 +14,18 @@ mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 �
 1. bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/config.toml` 최소 브리지를 붙인다.
 2. agent layer가 아직 없다면 `rmem agent-init --target . --stack codex-first`로 memory read-order를 붙인다.
 3. Codex hook이나 wrapper script에서 `rmem gate`를 호출한다.
-4. knowledge wiki를 같이 쓰면 `rmem knowledge-verify`, `rmem knowledge-lint`도 cadence에 넣는다.
-5. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
+4. important change/finding 기록까지 강제하고 싶으면 `rmem closeout check`와 `rmem closeout mark`를 같이 붙인다.
+5. knowledge wiki를 같이 쓰면 `rmem knowledge-verify`, `rmem knowledge-lint`도 cadence에 넣는다.
+6. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 돈다.
 
 ## 최소 호출 패턴
 
 pre-tool, pre-push, deploy wrapper 같은 실행단에서 **같은 변경셋의 path 전체**를 `rmem gate`에 넘긴다.
+important change closeout을 강제하고 싶다면 같은 path 집합으로 `rmem closeout check`도 같이 호출한다.
 
 ```bash
 rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...>
 ```
 
 예시:
@@ -52,6 +55,7 @@ rmem gate --paths \
 - hook은 `rmem` CLI만 호출하고, project-specific rule을 재하드코딩하지 않는다.
 - mandatory doc 계산은 `update_map.json`이 맡고, hook은 실행 순서만 강제한다.
 - raw push / deploy / migration 차단은 Codex rule 또는 wrapper script가 맡고, runtime doc sync 판정은 `rmem gate`가 맡는다.
+- important change 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가한다.
 - operation note, journal, deploy wrapper는 이 레포가 아니라 project integration layer에서 처리한다.
 
 ## Mixed Service 권장 패턴
@@ -59,7 +63,7 @@ rmem gate --paths \
 - runtime truth는 repo `docs/flows/runtime/*`에 둔다.
 - durable product/algorithm reasoning은 `docs/knowledge/*` 또는 external shared wiki root에 둔다.
 - 외부 Obsidian, operation journal, deploy log는 별도 adapter 또는 wrapper에서 다룬다.
-- Codex hook은 얇게 유지하고 `rmem gate` 호출만 담당하게 한다.
+- Codex hook은 얇게 유지하고 `rmem gate`와 필요 시 `rmem closeout check` 호출만 담당하게 한다.
 - 전체 stale audit는 hook이 아니라 사람이 `rmem verify --mode full`로 별도 실행한다.
 
 ## 같이 보면 좋은 문서

@@ -46,6 +46,7 @@
 핵심은 단순 scaffold가 아니라:
 
 - `rmem gate`
+- `rmem closeout`
 - `rmem knowledge-lint`
 - `rmem knowledge-search`
 - `rmem bootstrap-assess`
@@ -59,6 +60,7 @@
 - 문서 구조, registry, stale 상태를 `verify`로 점검한다.
 - feature 단위 flow/entity 초안을 `scaffold`로 생성한다.
 - 변경 path 집합을 기준으로 같은 변경셋에 필요한 runtime 문서가 들어왔는지를 `gate`로 검사한다.
+- 중요한 change/finding을 experiment closeout note로 남기고 delivery lifecycle을 `closeout`으로 기록한다.
 
 ## 핵심 원칙
 
@@ -66,6 +68,7 @@
 - 프로젝트별 차이는 `runtime-memory.config.json`과 registry JSON에만 둔다.
 - Supabase, Codex hook, Obsidian은 core가 아니라 adapter 또는 integration layer로 본다.
 - deploy wrapper, operation journal, external dev memory도 core가 아니라 integration layer로 본다.
+- runtime hard gate 위에 important change closeout을 optional lifecycle layer로 얹을 수 있게 한다.
 
 ## 빠른 시작
 
@@ -83,6 +86,7 @@ rmem agent-init --target /path/to/project --stack codex-first
 rmem knowledge-verify --target /path/to/project/docs/knowledge
 rmem knowledge-lint --target /path/to/project/docs/knowledge
 rmem knowledge-search --target /path/to/project/docs/knowledge --query "primary flow"
+rmem closeout open --target /path/to/project/docs/knowledge --repo-root /path/to/project --title "Cache restore fix" --paths web/src/app/page.tsx api/main.py
 cd /path/to/project
 rmem discover --mode full --write-inventory
 rmem scaffold --feature-id purchase_checkout --register
@@ -362,6 +366,39 @@ rmem gate --paths \
 - 같은 변경셋에 필요한 runtime 문서와 episode 문서가 포함됐는지 검사한다.
 - 필요한 문서가 모두 있으면 `rmem verify --mode minimal`을 같은 문서 집합에 대해 실행한다.
 
+### `rmem closeout`
+
+important runtime/product/algorithm change를 chat history나 unstaged diff에만 두지 않고,
+companion knowledge wiki의 `experiments/*` note로 남긴다.
+
+```bash
+rmem closeout open \
+  --target docs/knowledge \
+  --repo-root . \
+  --title "Cache restore fix" \
+  --paths web/src/app/page.tsx api/main.py
+
+rmem closeout check \
+  --target docs/knowledge \
+  --paths web/src/app/page.tsx api/main.py \
+  --require-delivery-status implemented_local
+
+rmem closeout mark \
+  --target docs/knowledge \
+  --note experiments/2026-04-11_cache-restore-fix.md \
+  --delivery-status committed \
+  --commit HEAD
+```
+
+이 명령은 세 가지를 나눈다.
+
+- `open`
+  - 중요한 문제 인지 / change slice를 experiment closeout note로 만든다.
+- `check`
+  - commit / push / deploy / migration wrapper나 hook에서 "기록이 있는지"를 검사한다.
+- `mark`
+  - 같은 note 안에서 `delivery_status`, `deployment_status`, `migration_status`를 전이시킨다.
+
 ## 파일 역할
 
 - `runtime-memory.config.json`
@@ -378,6 +415,8 @@ rmem gate --paths \
   - `rmem discover --write-inventory`의 generated output. coverage 결과와 uncovered surface를 기록한다.
 - `gate`
   - editor / agent hook이 호출할 공용 runtime sync gate. path별 mandatory doc 계산은 `update_map.json`이 맡는다.
+- `closeout`
+  - important change/finding을 experiment note로 남기고 local / commit / push / deploy / migration 상태를 구분하는 optional lifecycle layer
 - companion knowledge wiki
   - product/algorithm/experiment/decision 같은 compounding knowledge를 위한 optional layer. runtime gate와는 별개로 운용한다.
 - agent memory starter
@@ -399,6 +438,7 @@ rmem gate --paths \
 - runtime doc structure verification
 - flow/entity scaffold generation
 - shared runtime doc sync gate (`rmem gate`)
+- important change closeout + lifecycle tracking (`rmem closeout`)
 - knowledge note metadata + staleness/orphan lint
 - lightweight knowledge search (`rmem knowledge-search`)
 - React + Supabase용 기본 preset
@@ -471,8 +511,9 @@ companion wiki는 매 쿼리마다 raw source를 다시 조합하는 대신, 이
 - runtime truth를 knowledge wiki에 복사하지 않는다.
 - product/algorithm reasoning을 runtime docs에 tuning diary처럼 누적하지 않는다.
 - same-changeset gate는 runtime docs에만 적용하고, companion wiki는 ingest/query/lint cadence로 관리한다.
+- 다만 중요한 change/finding은 `experiments/*` closeout note로 남기고, commit/push/deploy/migration 여부를 같은 note metadata로 이어서 추적하는 편이 좋다.
 - `current_focus.md`는 짧은 dashboard로 유지하고, reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
-- durable `areas/*`, `decisions/*`, `experiments/*` note에는 `status`, `last_confirmed_at`, `sources` 같은 lightweight metadata를 둔다.
+- durable `areas/*`, `decisions/*`, `experiments/*` note에는 `status`, `last_confirmed_at`, `sources` 같은 lightweight metadata를 두고, 필요하면 closeout delivery metadata를 덧붙인다.
 - bootstrap 시 hub `product/*`, `algorithms/*`, starter `areas/*`, `decisions/*`, `experiments/*`를 같이 두고, 그 page를 첫 promotion target으로 쓴다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고, runtime required doc 계산은 `rmem gate`로 공용화한다.
 
@@ -492,7 +533,7 @@ repo에도 같은 내용을 두고 싶다면 one-way full mirror나 fallback cop
 Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion repo `rathmango/claude-codex-bridge-kit`가 맡는 쪽을 권장한다.
 
 - bridge kit: `CLAUDE.md`, `.claude/skills/*`, `AGENTS.md`, `.codex/`의 얇은 연결
-- runtime-memory-kit: `flow_overview`, `runtime/*`, `feature_registry`, `update_map`, `verification_registry`, `rmem gate`
+- runtime-memory-kit: `flow_overview`, `runtime/*`, `feature_registry`, `update_map`, `verification_registry`, `rmem gate`, optional `rmem closeout`
 - companion knowledge wiki: `docs/knowledge/*` 또는 외부 wiki root의 schema/index/current_focus/log/templates
 - agent memory starter: optional `claude-first` / `codex-first` starter for top-level canon, skills, and reminder rules
 
@@ -501,11 +542,12 @@ Claude 정본 프로젝트를 Codex에 붙이는 얇은 브리지는 companion r
 1. Claude 정본 프로젝트면 먼저 bridge kit로 `AGENTS.md`, `.agents/skills`, `.codex/` 최소 브리지를 붙인다.
 2. repo에 아무 agent layer가 없다면 `rmem agent-init --target . --stack <claude-first|codex-first>`로 memory starter를 먼저 붙여도 된다.
 3. 그 다음 이 레포의 `rmem gate`를 Codex / Claude Code / Cursor의 hook, wrapper script, pre-push gate에서 호출한다.
-4. product/algorithm/experiment 기억이 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki도 붙인다.
-5. source provenance가 중요하면 `rmem init --with-raw-sources` 또는 `rmem source-init`으로 raw source library도 붙인다.
-6. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
-7. 필요하면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 living canon과 raw source를 탐색한다.
-8. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
+4. 중요한 change/finding 기록까지 강제하고 싶으면 `rmem closeout check`와 `rmem closeout mark`를 commit/push/deploy/migration wrapper에 붙인다.
+5. product/algorithm/experiment 기억이 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki도 붙인다.
+6. source provenance가 중요하면 `rmem init --with-raw-sources` 또는 `rmem source-init`으로 raw source library도 붙인다.
+7. 주기적으로 `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`로 knowledge wiki 상태를 점검한다.
+8. 필요하면 `rmem knowledge-search --target <wiki-root> --query "<topic>"`로 living canon과 raw source를 탐색한다.
+9. `rmem discover --mode full --write-inventory`, `rmem verify --mode full`로 runtime audit를 돈다.
 
 환경별 가이드는 아래 문서를 본다.
 

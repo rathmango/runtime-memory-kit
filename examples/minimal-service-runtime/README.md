@@ -25,6 +25,7 @@ runtime docs, companion knowledge wiki, agent memory starter가 어떻게 같이
 - `docs/knowledge/*`는 product / operator-loop / experiment / decision synthesis를 맡는다.
 - `raw/*`는 immutable source input과 attachment provenance lane을 맡는다.
 - durable knowledge note는 `status`, `last_confirmed_at`, `sources` metadata를 가진다.
+- important experiment/change slice는 `rmem closeout open`으로 기록하고, note 안 delivery metadata로 local / committed / pushed / deployed / migrated 여부를 구분할 수 있다.
 - `docs/knowledge/bootstrap_assessment.md`는 unknown repo onboarding에서 proposed knowledge root / canon / primary flow를 먼저 고정하는 note다.
 - mixed-agent 환경에서는 `single canon + thin bridges`를 기본값으로 두고 runtime required doc 계산은 `rmem gate`에 맡긴다.
 - 이 fixture는 claude-first starter를 커밋해 둔 예제이고, codex-first는 `rmem agent-init --stack codex-first`로 같은 원리를 적용할 수 있다.
@@ -41,5 +42,6 @@ PYTHONPATH=src python3 -m runtime_memory_kit.cli bootstrap-assess --repo-root ex
 PYTHONPATH=src python3 -m runtime_memory_kit.cli knowledge-verify --target examples/minimal-service-runtime/docs/knowledge
 PYTHONPATH=src python3 -m runtime_memory_kit.cli knowledge-lint --target examples/minimal-service-runtime/docs/knowledge
 PYTHONPATH=src python3 -m runtime_memory_kit.cli knowledge-search --target examples/minimal-service-runtime/docs/knowledge --query "console triage"
+PYTHONPATH=src python3 -m runtime_memory_kit.cli closeout open --target examples/minimal-service-runtime/docs/knowledge --repo-root examples/minimal-service-runtime --title "Queue closeout" --paths api/main.py
 PYTHONPATH=src python3 -m runtime_memory_kit.cli agent-init --target /tmp/minimal-service-runtime-agent --stack claude-first
 ```

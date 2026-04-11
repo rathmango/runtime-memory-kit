@@ -53,6 +53,21 @@ durable note에는 최소한 아래 metadata를 둔다.
 - `superseded_by`
   - superseded 상태일 때 새 canon note
 
+code-affecting experiment나 important closeout slice에는 아래 optional metadata를 추가할 수 있다.
+
+- `delivery_status`
+  - `not_started`, `implemented_local`, `committed`, `pushed`, `abandoned`
+- `deployment_status`
+  - `unknown`, `not_needed`, `pending`, `deployed`
+- `migration_status`
+  - `unknown`, `not_needed`, `pending`, `applied`
+- `change_paths`
+  - 이 closeout이 어떤 code/doc path와 연결되는지
+- `commits`, `pushes`, `deployments`, `migrations`
+  - release lifecycle trace
+- `runtime_rule_ids`, `required_runtime_docs`
+  - runtime gate와 연결되는 update map context
+
 ## Linking Rules
 
 - experiment는 관련 area/decision을 링크한다.
@@ -65,11 +80,13 @@ durable note에는 최소한 아래 metadata를 둔다.
 2. 기존 `areas/*`나 `decisions/*`를 먼저 업데이트한다.
 3. durable note의 `status`, `last_confirmed_at`, `sources` metadata를 함께 갱신한다.
 4. 필요하면 새 `experiments/*` note를 만든다.
-5. 중요한 변화를 `log.md`에 남긴다.
-6. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
-7. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
-8. `runtime-memory.config.json` 의 `knowledge.legacy_roots`에 등록된 archive note는 current canon이 아니다. archive를 계속 덧붙여 키우지 말고 canon note로 승격한다.
-9. configured legacy archive note는 상단에 `Legacy archive`, `Read first`, `Current canon link`, `Do not append here` header를 유지한다.
+5. 중요한 runtime/product/algorithm change면 `experiments/*` note를 closeout record로 쓰고 delivery metadata를 남긴다.
+6. commit / push / deploy / migration 같은 release step이 일어나면 같은 note에 lifecycle status를 갱신한다.
+7. 중요한 변화를 `log.md`에 남긴다.
+8. runtime behavior가 바뀌었으면 companion wiki만 고치지 말고 runtime docs도 같이 갱신한다.
+9. 오래된 scratchpad나 deep archive가 있으면 `areas/legacy_deep_notes.md`에 migration map을 만든다.
+10. `runtime-memory.config.json` 의 `knowledge.legacy_roots`에 등록된 archive note는 current canon이 아니다. archive를 계속 덧붙여 키우지 말고 canon note로 승격한다.
+11. configured legacy archive note는 상단에 `Legacy archive`, `Read first`, `Current canon link`, `Do not append here` header를 유지한다.
 
 ## Anti-Patterns
 

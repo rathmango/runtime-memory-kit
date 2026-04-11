@@ -58,7 +58,22 @@ def _infer_raw_root(target_root: Path, raw_root: Optional[str]) -> Optional[Path
 def _searchable_text(note: KnowledgeNote) -> str:
     parts = [note.title, *note.headings, note.body]
     metadata_bits = []
-    for key in ("sources", "superseded_by", "related_experiments", "related_decisions"):
+    for key in (
+        "sources",
+        "superseded_by",
+        "related_experiments",
+        "related_decisions",
+        "delivery_status",
+        "deployment_status",
+        "migration_status",
+        "change_paths",
+        "runtime_rule_ids",
+        "required_runtime_docs",
+        "commits",
+        "pushes",
+        "deployments",
+        "migrations",
+    ):
         metadata_bits.extend(metadata_list(note.metadata.get(key)))
     parts.extend(metadata_bits)
     return "\n".join(parts).lower()

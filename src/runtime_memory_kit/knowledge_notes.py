@@ -12,6 +12,25 @@ from runtime_memory_kit.common import normalize_path
 DURABLE_KINDS = {"area", "decision", "experiment"}
 VALID_NOTE_STATUSES = {"active", "open", "superseded", "deprecated"}
 TERMINAL_STATUSES = {"superseded", "deprecated"}
+VALID_DELIVERY_STATUSES = {
+    "not_started",
+    "implemented_local",
+    "committed",
+    "pushed",
+    "abandoned",
+}
+VALID_DEPLOYMENT_STATUSES = {
+    "unknown",
+    "not_needed",
+    "pending",
+    "deployed",
+}
+VALID_MIGRATION_STATUSES = {
+    "unknown",
+    "not_needed",
+    "pending",
+    "applied",
+}
 ROOT_RELATIVE_PREFIXES = ("areas/", "decisions/", "experiments/", "product/", "algorithms/")
 
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -54,6 +73,55 @@ class KnowledgeNote:
         if isinstance(value, str):
             return value.strip()
         return ""
+
+    @property
+    def delivery_status(self) -> str:
+        value = self.metadata.get("delivery_status", "")
+        if isinstance(value, str):
+            return value.strip().lower()
+        return ""
+
+    @property
+    def deployment_status(self) -> str:
+        value = self.metadata.get("deployment_status", "")
+        if isinstance(value, str):
+            return value.strip().lower()
+        return ""
+
+    @property
+    def migration_status(self) -> str:
+        value = self.metadata.get("migration_status", "")
+        if isinstance(value, str):
+            return value.strip().lower()
+        return ""
+
+    @property
+    def change_paths(self) -> list[str]:
+        return metadata_list(self.metadata.get("change_paths"))
+
+    @property
+    def runtime_rule_ids(self) -> list[str]:
+        return metadata_list(self.metadata.get("runtime_rule_ids"))
+
+    @property
+    def required_runtime_docs(self) -> list[str]:
+        return metadata_list(self.metadata.get("required_runtime_docs"))
+
+    @property
+    def commits(self) -> list[str]:
+        return metadata_list(self.metadata.get("commits"))
+
+    @property
+    def pushes(self) -> list[str]:
+        return metadata_list(self.metadata.get("pushes"))
+
+    @property
+    def deployments(self) -> list[str]:
+        return metadata_list(self.metadata.get("deployments"))
+
+    @property
+    def migrations(self) -> list[str]:
+        return metadata_list(self.metadata.get("migrations"))
 
 
 def read_text(path: Path) -> str:

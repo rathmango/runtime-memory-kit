@@ -20,6 +20,7 @@
 - unknown repo나 freshly bootstrapped repo에서는 `rmem bootstrap-assess --repo-root . --target <wiki-root>`로 knowledge root / primary flow / top-level canon 초안을 먼저 만든다.
 - `bootstrap_assessment.md`에 low-confidence proposal이나 남은 question이 있으면 durable note를 키우기 전에 사용자에게 짧게 확인한다.
 - `current_focus.md`는 짧은 dashboard로 유지하고, 장문 reasoning은 `areas/*`, `decisions/*`, `experiments/*`로 승격한다.
+- 중요한 change/finding은 `experiments/*` closeout note로 남기고, 필요하면 `rmem closeout open/check/mark`로 local / commit / push / deploy / migration 상태를 이어서 기록한다.
 - runtime truth를 knowledge wiki에 복사하지 않는다.
 - external shared wiki root를 쓰더라도 branch-local current runtime truth는 각 clone의 repo runtime docs가 맡는다.
 - knowledge wiki 구조 확인은 `rmem knowledge-verify --target <wiki-root>`, giant note drift 점검은 `rmem knowledge-lint --target <wiki-root>`로 한다.

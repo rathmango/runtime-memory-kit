@@ -10,6 +10,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - top-level canon은 `AGENTS.md` 하나로 고정한다.
 - `CLAUDE.md`와 Cursor rule은 thin bridge로 유지한다.
 - runtime doc sync 판정은 tool-specific rule에 복제하지 말고 `rmem gate`에 모은다.
+- important change/finding closeout은 companion knowledge wiki의 `experiments/*` note와 `rmem closeout`으로 분리한다.
 
 ## 한 문장 권장안
 
@@ -26,6 +27,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 | runtime truth | `docs/flows/runtime/*` | 현재 clone/branch runtime docs |
 | runtime gate | `rmem gate` | 같은 변경셋에 필요한 문서가 들어왔는지 검사 |
 | companion knowledge wiki | `docs/knowledge/*` 또는 외부 Obsidian/wiki root | product, algorithm, experiment, decision의 durable synthesis |
+| closeout lifecycle | `rmem closeout` + `experiments/*` | 중요한 change/finding 기록과 local/commit/push/deploy/migration 상태 추적 |
 | optional agent memory starter | `rmem agent-init --stack codex-first` | codex-first memory read-order starter |
 | 전체 audit | `rmem discover --mode full`, `rmem verify --mode full` | coverage / stale 점검 |
 
@@ -53,6 +55,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 
 - `.codex/rules/*`와 `.cursor/rules/*`는 둘 다 reminder/guard layer다.
 - 실제 hard block은 wrapper, hook, CI에서 `rmem gate`를 실행해 맡긴다.
+- important change 기록까지 강제하고 싶으면 같은 실행단에서 `rmem closeout check`도 같이 호출한다.
 - runtime required doc 목록을 `.codex/rules/*`나 `.cursor/rules/*`에 직접 하드코딩하지 않는다.
 
 ## 추천 도입 순서
@@ -65,7 +68,8 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 6. `rmem init --with-agent-stack --agent-stack codex-first` 또는 `rmem agent-init --stack codex-first`로 starter를 붙인다.
 7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 cadence에 넣는다.
 8. wrapper, hook, CI에서 `rmem gate --paths <changed-paths...>`를 호출하게 맞춘다.
-9. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+9. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
+10. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
 
@@ -75,6 +79,7 @@ rmem bootstrap-assess --repo-root . --target docs/knowledge
 rmem agent-init --target . --stack codex-first
 rmem knowledge-verify --target docs/knowledge
 rmem knowledge-lint --target docs/knowledge
+rmem closeout open --target docs/knowledge --repo-root . --title "Cache restore fix" --paths web/src/app/page.tsx api/main.py
 
 rmem gate --paths \
   web/src/app/page.tsx \
@@ -83,6 +88,7 @@ rmem gate --paths \
   docs/flows/runtime/current_runtime.md \
   docs/flows/runtime/verification_registry.json \
   docs/flows/runtime/flows/local_console_shell.md
+rmem closeout check --target docs/knowledge --paths web/src/app/page.tsx api/main.py --require-delivery-status implemented_local
 ```
 
 ## Important Boundaries

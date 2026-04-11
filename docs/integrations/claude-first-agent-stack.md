@@ -10,6 +10,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - 정본 브리지는 얇게 유지한다.
 - runtime doc sync 판정은 공용 gate로 모은다.
 - product / algorithm / experiment 지식은 runtime truth와 별도 companion wiki로 둔다.
+- important change/finding closeout은 companion knowledge wiki의 `experiments/*` note와 `rmem closeout`으로 분리한다.
 
 ## 한 문장 권장안
 
@@ -26,6 +27,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 | runtime truth | `docs/flows/runtime/*` | 현재 clone/branch runtime docs |
 | runtime gate | `rmem gate` | 같은 변경셋에 필요한 문서가 들어왔는지 검사 |
 | companion knowledge wiki | `docs/knowledge/*` 또는 외부 Obsidian/wiki root | product, algorithm, experiment, decision의 durable synthesis |
+| closeout lifecycle | `rmem closeout` + `experiments/*` | 중요한 change/finding 기록과 local/commit/push/deploy/migration 상태 추적 |
 | optional agent memory starter | `rmem agent-init` | claude-first memory read-order starter |
 | 전체 audit | `rmem discover --mode full`, `rmem verify --mode full` | coverage / stale 점검 |
 
@@ -39,6 +41,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki`나 `rmem knowledge-init`으로 companion wiki를 붙인다.
 - unknown repo면 `rmem bootstrap-assess --repo-root . --target <wiki-root>`를 먼저 돌려 knowledge root / primary flow / canon proposal을 만든다.
 - push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+- 중요한 change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout check`도 같이 호출한다.
 
 ### 2. Codex only
 
@@ -46,6 +49,7 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 - Claude 정본이 이미 있는 프로젝트면 `claude-codex-bridge-kit`를 먼저 붙인다.
 - agent layer starter가 필요하면 `rmem agent-init --target .` 결과를 참고해 `AGENTS.md`, `CLAUDE.md`, skill read-order를 만든다.
 - Codex hook / wrapper는 `rmem gate`만 호출하게 얇게 둔다.
+- important change lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
 - companion knowledge wiki는 Codex가 읽게 해도 되지만, hook 차단 로직에 같은 규칙을 하드코딩하지 않는다.
 
 ### 3. Claude Code + Codex
@@ -90,7 +94,8 @@ broader mixed-agent guidance는 `agent-stack-topologies.md`를 함께 본다.
 7. `rmem knowledge-verify --target <wiki-root>`, `rmem knowledge-lint --target <wiki-root>`를 lint cadence에 넣는다.
 8. `feature_registry.json`과 `update_map.json`을 프로젝트 기준으로 채운다.
 9. push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
-10. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
+10. 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 `rmem closeout open/check/mark`를 같이 붙인다.
+11. 주기적으로 `rmem discover --mode full --write-inventory`, `rmem verify --mode full`을 실행한다.
 
 ## 최소 명령 예시
 
@@ -100,6 +105,7 @@ rmem bootstrap-assess --repo-root . --target docs/knowledge
 rmem agent-init --target . --stack claude-first
 rmem knowledge-verify --target docs/knowledge
 rmem knowledge-lint --target docs/knowledge
+rmem closeout open --target docs/knowledge --repo-root . --title "Cache restore fix" --paths web/src/app/page.tsx api/main.py
 
 rmem gate --paths \
   web/src/app/page.tsx \
@@ -108,6 +114,7 @@ rmem gate --paths \
   docs/flows/runtime/current_runtime.md \
   docs/flows/runtime/verification_registry.json \
   docs/flows/runtime/flows/local_console_shell.md
+rmem closeout check --target docs/knowledge --paths web/src/app/page.tsx api/main.py --require-delivery-status implemented_local
 
 rmem discover --mode full --write-inventory
 rmem verify --mode full

@@ -1,3 +1,19 @@
+---
+kind: experiment
+status: active
+# optional closeout metadata:
+# delivery_status: implemented_local
+# deployment_status: pending
+# migration_status: pending
+last_confirmed_at: YYYY-MM-DD
+sources:
+  - current_focus.md
+# change_paths:
+#   - api/main.py
+# commits:
+#   - <sha>
+---
+
 # Experiment Template
 
 ## Problem
@@ -19,6 +35,10 @@
 ## Outcome
 
 - 결과가 어땠는지 적는다.
+
+## Delivery Lifecycle
+
+- local only / committed / pushed / deployed / migrated 상태를 적는다.
 
 ## Promoted Rule Or Rejection
 

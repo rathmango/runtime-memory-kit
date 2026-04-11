@@ -7,7 +7,7 @@ Claude Code에서는 보통 아래 구조를 그대로 유지하는 것이 맞�
 - `.claude/skills/*`
 - `.claude/agents/*`
 
-이 레포가 맡는 일은 **runtime memory 문서 세트**와 **runtime sync gate**다.
+이 레포가 맡는 일은 **runtime memory 문서 세트**, **runtime sync gate**, 그리고 optional **closeout lifecycle command**다.
 mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 함께 본다.
 
 ## 권장 구조
@@ -19,17 +19,20 @@ mixed-agent 전체 구조는 `docs/integrations/agent-stack-topologies.md`를 �
 - `rmem init`으로 `docs/flows/runtime/*` 세트를 만든다.
 - product/algorithm memory가 중요하면 `rmem init --with-knowledge-wiki` 또는 `rmem knowledge-init`으로 companion wiki를 붙인다.
 - push / deploy / migration wrapper에서 `rmem gate --paths <changed-paths...>`를 호출한다.
+- important change/finding 기록까지 강제하고 싶으면 같은 wrapper에서 `rmem closeout check`도 같이 호출한다.
 
 ### Claude Code + Codex
 
 - Claude 정본 프로젝트를 Codex에 붙일 때는 companion repo `claude-codex-bridge-kit`를 먼저 쓴다.
 - 그 다음 Claude Code와 Codex가 **같은 runtime memory 문서 세트**를 공유하게 한다.
 - 두 환경 모두 같은 변경셋 path를 기준으로 `rmem gate`를 호출하게 맞춘다.
+- 중요한 change/finding을 release lifecycle까지 추적하고 싶으면 두 환경 모두 `rmem closeout open/check/mark`를 같이 쓴다.
 
 ## 최소 호출 패턴
 
 ```bash
 rmem gate --paths <changed-paths...>
+rmem closeout check --target docs/knowledge --paths <changed-paths...>
 ```
 
 예시:
@@ -50,6 +53,7 @@ rmem gate --paths \
 - 반복 절차는 `.claude/skills/*`에 둔다.
 - 역할 playbook은 `.claude/agents/*`에 둔다.
 - runtime doc sync 판정은 hook 안에 하드코딩하지 말고 `rmem gate`에 위임한다.
+- important change/finding 기록이 필요한 프로젝트라면 `rmem closeout open/check/mark`를 companion knowledge wiki 위에 추가한다.
 - knowledge wiki giant note drift는 `rmem knowledge-verify`, `rmem knowledge-lint`로 운영 점검한다.
 - 전체 stale audit는 자동 hook이 아니라 `rmem verify --mode full`로 주기적으로 돈다.
 

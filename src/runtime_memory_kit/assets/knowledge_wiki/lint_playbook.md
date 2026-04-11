@@ -12,6 +12,7 @@
 - `experiments/*`에서 나온 promoted rule이 `areas/*`나 `decisions/*`에 반영됐는지
 - `decisions/*`가 revisit signal 없이 굳어 있는지
 - durable note의 `status`, `last_confirmed_at`, `sources`, `superseded_by` metadata가 맞는지
+- important experiment closeout note의 `delivery_status`, `deployment_status`, `migration_status`, `change_paths`, `commits/pushes/deployments/migrations` metadata가 말이 되는지
 - 오래 confirm되지 않은 active note가 없는지
 - superseded note를 active canon이 계속 가리키고 있지 않은지
 - `index.md`에 중요한 page가 빠져 있지 않은지

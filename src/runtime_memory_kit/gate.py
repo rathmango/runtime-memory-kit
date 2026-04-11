@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
@@ -7,6 +8,32 @@ from runtime_memory_kit.common import load_json, normalize_path, unique_messages
 from runtime_memory_kit.config import ProjectConfig
 from runtime_memory_kit.discover import path_matches_rule, run_discovery
 from runtime_memory_kit.verify import run_verifier
+
+
+@dataclass(frozen=True)
+class GateEvaluation:
+    changed_paths: list[str]
+    candidate_paths: list[str]
+    active_rules: list[dict[str, Any]]
+    required_docs: list[str]
+    missing_docs: list[str]
+    missing_episode: bool
+    episode_dir: str
+    discovery_output: Optional[str]
+    verifier_output: Optional[str]
+
+    @property
+    def active_rule_ids(self) -> list[str]:
+        out: list[str] = []
+        for raw_rule in self.active_rules:
+            raw_rule_id = raw_rule.get("id")
+            if isinstance(raw_rule_id, str) and raw_rule_id.strip():
+                out.append(raw_rule_id.strip())
+        return out
+
+    @property
+    def ok(self) -> bool:
+        return not (self.discovery_output or self.missing_docs or self.missing_episode or self.verifier_output)
 
 
 def collect_config_only_paths(config: ProjectConfig) -> set[str]:
@@ -296,13 +323,12 @@ def build_hook_output(
     return "runtime gate clean"
 
 
-def run_gate(
+def evaluate_gate(
     config: ProjectConfig,
     paths: list[str],
-    output_format: str = "text",
-) -> tuple[int, str]:
+) -> GateEvaluation:
     if not paths:
-        return 1, "gate 모드에는 --paths 가 필요합니다."
+        raise ValueError("gate 모드에는 --paths 가 필요합니다.")
 
     changed_paths = sorted(
         {
@@ -312,7 +338,7 @@ def run_gate(
         }
     )
     if not changed_paths:
-        return 1, "gate 모드에는 비어 있지 않은 path 목록이 필요합니다."
+        raise ValueError("gate 모드에는 비어 있지 않은 path 목록이 필요합니다.")
 
     feature_registry = load_json(config.resolve(config.required_path("feature_registry")))
     update_map = load_json(config.resolve(config.required_path("update_map")))
@@ -345,28 +371,51 @@ def run_gate(
 
     missing_docs = unique_messages(missing_docs)
 
+    return GateEvaluation(
+        changed_paths=changed_paths,
+        candidate_paths=candidate_paths,
+        active_rules=active_rules,
+        required_docs=required_docs,
+        missing_docs=missing_docs,
+        missing_episode=missing_episode,
+        episode_dir=episode_dir,
+        discovery_output=discovery_output,
+        verifier_output=verifier_output,
+    )
+
+
+def run_gate(
+    config: ProjectConfig,
+    paths: list[str],
+    output_format: str = "text",
+) -> tuple[int, str]:
+    try:
+        evaluation = evaluate_gate(config=config, paths=paths)
+    except ValueError as exc:
+        return 1, str(exc)
+
     if output_format == "hook":
         output = build_hook_output(
-            candidate_paths=candidate_paths,
-            active_rules=active_rules,
-            missing_docs=missing_docs,
-            missing_episode=missing_episode,
-            episode_dir=episode_dir,
-            discovery_output=discovery_output,
-            verifier_output=verifier_output,
+            candidate_paths=evaluation.candidate_paths,
+            active_rules=evaluation.active_rules,
+            missing_docs=evaluation.missing_docs,
+            missing_episode=evaluation.missing_episode,
+            episode_dir=evaluation.episode_dir,
+            discovery_output=evaluation.discovery_output,
+            verifier_output=evaluation.verifier_output,
         )
     else:
         output = build_text_output(
-            changed_paths=changed_paths,
-            candidate_paths=candidate_paths,
-            active_rules=active_rules,
-            required_docs=required_docs,
-            missing_docs=missing_docs,
-            missing_episode=missing_episode,
-            episode_dir=episode_dir,
-            discovery_output=discovery_output,
-            verifier_output=verifier_output,
+            changed_paths=evaluation.changed_paths,
+            candidate_paths=evaluation.candidate_paths,
+            active_rules=evaluation.active_rules,
+            required_docs=evaluation.required_docs,
+            missing_docs=evaluation.missing_docs,
+            missing_episode=evaluation.missing_episode,
+            episode_dir=evaluation.episode_dir,
+            discovery_output=evaluation.discovery_output,
+            verifier_output=evaluation.verifier_output,
         )
 
-    status = 1 if discovery_output or missing_docs or missing_episode or verifier_output else 0
+    status = 0 if evaluation.ok else 1
     return status, output

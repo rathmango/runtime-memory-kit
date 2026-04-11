@@ -10,6 +10,9 @@ from runtime_memory_kit.config import ProjectConfig
 from runtime_memory_kit.knowledge_notes import (
     DURABLE_KINDS,
     TERMINAL_STATUSES,
+    VALID_DELIVERY_STATUSES,
+    VALID_DEPLOYMENT_STATUSES,
+    VALID_MIGRATION_STATUSES,
     VALID_NOTE_STATUSES,
     KnowledgeNote,
     collect_knowledge_notes,
@@ -391,6 +394,54 @@ def _validate_note_metadata(
 
     if note.kind in {"decision", "experiment"} and not note.sources:
         errors.append(f"{note.relative_path} 는 `sources` metadata가 비어 있습니다.")
+
+    delivery_status = note.delivery_status
+    if delivery_status and delivery_status not in VALID_DELIVERY_STATUSES:
+        errors.append(
+            f"{note.relative_path} 의 delivery_status `{delivery_status}` 가 유효하지 않습니다. "
+            "not_started/implemented_local/committed/pushed/abandoned 중 하나여야 합니다."
+        )
+
+    deployment_status = note.deployment_status
+    if deployment_status and deployment_status not in VALID_DEPLOYMENT_STATUSES:
+        errors.append(
+            f"{note.relative_path} 의 deployment_status `{deployment_status}` 가 유효하지 않습니다. "
+            "unknown/not_needed/pending/deployed 중 하나여야 합니다."
+        )
+
+    migration_status = note.migration_status
+    if migration_status and migration_status not in VALID_MIGRATION_STATUSES:
+        errors.append(
+            f"{note.relative_path} 의 migration_status `{migration_status}` 가 유효하지 않습니다. "
+            "unknown/not_needed/pending/applied 중 하나여야 합니다."
+        )
+
+    if note.kind == "experiment":
+        if delivery_status == "implemented_local" and not note.change_paths:
+            warnings.append(
+                f"{note.relative_path} 는 delivery_status 가 implemented_local 인데 `change_paths` metadata가 없습니다. "
+                "closeout note라면 어떤 변경과 연결되는지 남기세요."
+            )
+        if delivery_status in {"committed", "pushed"} and not note.commits:
+            warnings.append(
+                f"{note.relative_path} 는 delivery_status 가 {delivery_status} 인데 `commits` metadata가 없습니다. "
+                "commit SHA를 남겨 local change와 repo state를 연결하세요."
+            )
+        if delivery_status == "pushed" and not note.pushes:
+            warnings.append(
+                f"{note.relative_path} 는 delivery_status 가 pushed 인데 `pushes` metadata가 없습니다. "
+                "어느 remote/ref까지 반영됐는지 남기세요."
+            )
+        if deployment_status == "deployed" and not note.deployments:
+            warnings.append(
+                f"{note.relative_path} 는 deployment_status 가 deployed 인데 `deployments` metadata가 없습니다. "
+                "배포 target이나 operation note를 남기세요."
+            )
+        if migration_status == "applied" and not note.migrations:
+            warnings.append(
+                f"{note.relative_path} 는 migration_status 가 applied 인데 `migrations` metadata가 없습니다. "
+                "적용한 migration id나 파일을 남기세요."
+            )
 
     if status == "superseded":
         superseded_by = note.superseded_by

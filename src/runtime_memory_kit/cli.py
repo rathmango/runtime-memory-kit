@@ -4,6 +4,13 @@ import argparse
 from pathlib import Path
 
 from runtime_memory_kit.bootstrap_assess import run_bootstrap_assess
+from runtime_memory_kit.closeout import (
+    CHECKABLE_DELIVERY_STATUSES,
+    VALID_DELIVERY_STATUSES,
+    run_closeout_check,
+    run_closeout_mark,
+    run_closeout_open,
+)
 from runtime_memory_kit.config import find_config, load_project_config
 from runtime_memory_kit.discover import run_discovery
 from runtime_memory_kit.gate import run_gate
@@ -176,6 +183,110 @@ def build_parser() -> argparse.ArgumentParser:
     scaffold_parser.add_argument("--repo-root")
     scaffold_parser.add_argument("--config")
 
+    closeout_parser = subparsers.add_parser(
+        "closeout",
+        help="important change/finding closeout note를 만들고 delivery lifecycle을 기록한다.",
+    )
+    closeout_subparsers = closeout_parser.add_subparsers(dest="closeout_command", required=True)
+
+    closeout_open_parser = closeout_subparsers.add_parser(
+        "open",
+        help="experiment closeout note를 만들거나 갱신한다.",
+    )
+    closeout_open_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_open_parser.add_argument("--repo-root", help="runtime-memory config 를 읽을 repo root")
+    closeout_open_parser.add_argument("--config", help="명시적으로 읽을 runtime-memory config 경로")
+    closeout_open_parser.add_argument("--note", help="갱신할 existing note path. target root 기준 relative path 권장")
+    closeout_open_parser.add_argument("--slug", help="자동 생성 note filename slug")
+    closeout_open_parser.add_argument("--title", required=True, help="note title")
+    closeout_open_parser.add_argument("--problem", default="", help="Problem section에 추가할 bullet")
+    closeout_open_parser.add_argument("--hypothesis", default="", help="Hypothesis section에 추가할 bullet")
+    closeout_open_parser.add_argument("--change", default="", help="Change section에 추가할 bullet")
+    closeout_open_parser.add_argument("--evidence", default="", help="Evidence section에 추가할 bullet")
+    closeout_open_parser.add_argument("--outcome", default="", help="Outcome section에 추가할 bullet")
+    closeout_open_parser.add_argument(
+        "--promoted-rule",
+        default="",
+        help="Promoted Rule Or Rejection section에 추가할 bullet",
+    )
+    closeout_open_parser.add_argument(
+        "--delivery-status",
+        choices=sorted(VALID_DELIVERY_STATUSES),
+        default="implemented_local",
+        help="현재 change의 local delivery 상태",
+    )
+    closeout_open_parser.add_argument(
+        "--deployment-status",
+        choices=("unknown", "not_needed", "pending", "deployed"),
+        default="unknown",
+        help="현재 deployment 상태",
+    )
+    closeout_open_parser.add_argument(
+        "--migration-status",
+        choices=("unknown", "not_needed", "pending", "applied"),
+        default="unknown",
+        help="현재 migration 상태",
+    )
+    closeout_open_parser.add_argument("--paths", nargs="*", default=[], help="이 closeout과 연결된 changed paths")
+    closeout_open_parser.add_argument(
+        "--source",
+        action="append",
+        dest="sources",
+        default=[],
+        help="추가 sources metadata",
+    )
+
+    closeout_mark_parser = closeout_subparsers.add_parser(
+        "mark",
+        help="existing closeout note의 delivery lifecycle 상태를 갱신한다.",
+    )
+    closeout_mark_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_mark_parser.add_argument(
+        "--note",
+        help="갱신할 note path. 생략하면 `--paths`와 겹치는 closeout note 전부를 갱신한다.",
+    )
+    closeout_mark_parser.add_argument("--repo-root", help="git HEAD 자동 해석에 사용할 repo root")
+    closeout_mark_parser.add_argument(
+        "--delivery-status",
+        choices=sorted(VALID_DELIVERY_STATUSES),
+        help="delivery_status 를 갱신한다.",
+    )
+    closeout_mark_parser.add_argument(
+        "--deployment-status",
+        choices=("unknown", "not_needed", "pending", "deployed"),
+        help="deployment_status 를 갱신한다.",
+    )
+    closeout_mark_parser.add_argument(
+        "--migration-status",
+        choices=("unknown", "not_needed", "pending", "applied"),
+        help="migration_status 를 갱신한다.",
+    )
+    closeout_mark_parser.add_argument("--commit", help="commit SHA. `HEAD` 를 주면 repo_root 기준 현재 HEAD 를 기록한다.")
+    closeout_mark_parser.add_argument("--push-ref", help="push 된 remote/ref 기록")
+    closeout_mark_parser.add_argument("--deployment", help="배포 target 또는 deployment note")
+    closeout_mark_parser.add_argument("--migration", help="적용한 migration id 또는 파일")
+    closeout_mark_parser.add_argument("--message", help="Delivery Lifecycle section에 남길 자유 텍스트")
+    closeout_mark_parser.add_argument("--paths", nargs="*", default=[], help="추가 changed paths")
+
+    closeout_check_parser = closeout_subparsers.add_parser(
+        "check",
+        help="현재 변경과 연결된 closeout note 존재 여부와 delivery status를 검사한다.",
+    )
+    closeout_check_parser.add_argument("--target", default=".", help="knowledge wiki root")
+    closeout_check_parser.add_argument("--note", help="특정 note 만 검사한다.")
+    closeout_check_parser.add_argument("--paths", nargs="*", default=[], help="현재 changed paths")
+    closeout_check_parser.add_argument(
+        "--require-delivery-status",
+        choices=CHECKABLE_DELIVERY_STATUSES,
+        help="요구할 최소 delivery_status",
+    )
+    closeout_check_parser.add_argument(
+        "--format",
+        choices=("text", "hook"),
+        default="text",
+        help="hook용 한 줄 출력을 원하면 hook",
+    )
+
     return parser
 
 
@@ -266,6 +377,59 @@ def main() -> int:
         )
         print(output)
         return status
+
+    if args.command == "closeout":
+        if args.closeout_command == "open":
+            status, output = run_closeout_open(
+                target=args.target,
+                repo_root=args.repo_root,
+                config_path=args.config,
+                note=args.note,
+                slug=args.slug,
+                title=args.title,
+                problem=args.problem,
+                hypothesis=args.hypothesis,
+                change=args.change,
+                evidence=args.evidence,
+                outcome=args.outcome,
+                promoted_rule=args.promoted_rule,
+                delivery_status=args.delivery_status,
+                deployment_status=args.deployment_status,
+                migration_status=args.migration_status,
+                paths=args.paths,
+                sources=args.sources,
+            )
+            print(output)
+            return status
+
+        if args.closeout_command == "mark":
+            status, output = run_closeout_mark(
+                target=args.target,
+                note=args.note,
+                repo_root=args.repo_root,
+                delivery_status=args.delivery_status,
+                deployment_status=args.deployment_status,
+                migration_status=args.migration_status,
+                commit=args.commit,
+                push_ref=args.push_ref,
+                deployment=args.deployment,
+                migration=args.migration,
+                message=args.message,
+                paths=args.paths,
+            )
+            print(output)
+            return status
+
+        if args.closeout_command == "check":
+            status, output = run_closeout_check(
+                target=args.target,
+                note=args.note,
+                paths=args.paths,
+                require_delivery_status=args.require_delivery_status,
+                output_format=args.format,
+            )
+            print(output)
+            return status
 
     config = load_project_config(repo_root=getattr(args, "repo_root", None), config_path=getattr(args, "config", None))
 
