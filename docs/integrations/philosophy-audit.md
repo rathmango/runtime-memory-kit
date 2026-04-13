@@ -18,7 +18,7 @@
 - `LLM Wiki` 철학에는 **강하게 정렬**되어 있다.
 - `Graphiti` 철학에는 **문제 설정 수준에서는 정렬**, 구현 수준에서는 **부분 정렬**이다.
 - 가장 큰 intentional deviation은 `runtime docs + same-changeset gate`를 별도 core로 둔 점이다.
-- `raw sources`, lightweight knowledge search, note-level provenance/temporal metadata는 들어갔고, 남은 큰 gap은 deeper semantic lint와 graph-native memory 쪽이다.
+- `raw sources` optional lane, read-order driven entry surface, lightweight knowledge search, note-level provenance/temporal metadata는 들어갔고, 남은 큰 gap은 deeper semantic lint와 graph-native memory 쪽이다.
 
 ## Scorecard
 
@@ -33,7 +33,7 @@
 
 - `raw sources / runtime docs / companion wiki / agent schema` split을 명시한다.
   - Karpathy의 `raw sources / wiki / schema`를 software repo에 맞게 확장한 형태다.
-- raw sources를 실제 scaffold/CLI로 제공한다.
+- raw sources를 optional이지만 first-class한 scaffold/CLI로 제공한다.
   - `rmem source-init`
   - `rmem init --with-raw-sources`
   - `raw/inbox`, `raw/sources`, `raw/assets`, `SOURCE_TEMPLATE.md`
@@ -41,6 +41,8 @@
   - `rmem knowledge-search`
   - file-first local markdown search
   - `current_focus`, `index`, `status` 가중치
+- `index.md`, `log.md`, `current_focus.md`, explicit read-order를 entry surface로 둔다.
+  - giant scratchpad 대신 hub/read-first/dashboard 패턴을 문서화한다.
 - durable note에 note-level provenance / temporal metadata를 둔다.
   - `status`
   - `last_confirmed_at`
@@ -112,6 +114,7 @@ Karpathy의 원형에는 `runtime docs`가 별도 layer로 없다.
 
 - code change와 executable truth drift를 직접 막아야 한다.
 - shared wiki는 branch-local current runtime single source가 될 수 없다.
+- current state와 durable knowledge는 저장 위치보다 신뢰 범위와 cadence가 다르다.
 
 ### Hard Gate For Runtime Docs
 
@@ -173,4 +176,4 @@ reference 철학에 더 가까워지려면 다음 순서가 좋다.
 - "Graphiti와 LLM Wiki에서 영감을 받았다"
 - "LLM Wiki 쪽은 운영 모델로 강하게 반영했다"
 - "Graphiti 쪽은 provenance / evolving truth 철학을 가져왔지만 graph-native implementation은 아니다"
-- "software repo 운영에 맞게 runtime docs, runtime gate, mixed-agent canon, bootstrap assessment, lightweight metadata/search를 추가했다"
+- "software repo 운영에 맞게 runtime docs, runtime gate, mixed-agent canon, bootstrap assessment, current state vs durable knowledge split, lightweight metadata/search를 추가했다"

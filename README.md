@@ -4,24 +4,31 @@
 
 ## Philosophy
 
-소프트웨어 팀은 생각보다 자주 같은 깨달음을 두 번 얻는다. 한 번은 문제를 풀 때, 또 한 번은 그 기억을 잃어버린 뒤 다시 처음부터 추론할 때. 회의에서 정리한 판단, 디버깅 끝에 얻은 확신, 실험이 남긴 교훈은 채팅창과 임시 문서와 사람의 머릿속에 흩어져 있다가 쉽게 사라진다. `runtime-memory-kit`은 그 반복되는 손실을 줄이기 위해 만들어졌다.
+소프트웨어 팀은 생각보다 자주 같은 깨달음을 두 번 얻는다. 한 번은 문제를 풀 때, 또 한 번은 그 기억과 맥락이 사라진 뒤 다시 처음부터 추론할 때다. 회의에서 정리한 판단, 디버깅 끝에 얻은 확신, 실험이 남긴 교훈은 채팅 로그와 임시 문서와 사람의 머릿속에 흩어진 채 쉽게 사라진다. 시간이 지나면 팀은 같은 시스템을 다시 이해하기 위해 같은 질문을 반복하고, 새로운 사람과 새로운 에이전트는 이미 지불했던 추론 비용을 다시 지불하게 된다. `runtime-memory-kit`는 바로 그 반복 비용을 줄이기 위해 만들어졌다.
 
-우리는 agent memory를 "대화를 오래 저장하는 기술"로 보지 않는다. 우리에게 memory는, 한 프로젝트가 지금 무엇을 사실로 취급하는지, 그 사실이 어떤 근거 위에 서 있는지, 언제 다시 의심해야 하는지를 남기는 일이다. 좋은 memory는 말을 많이 보관하는 것이 아니라, 다음 사람과 다음 모델이 같은 맥락에서 다시 출발할 수 있게 만드는 것이다.
+이 프로젝트는 memory를 대화를 오래 저장하는 기술로 보지 않는다. 여기서 memory는 한 프로젝트가 지금 무엇을 사실로 취급하는지, 그 사실이 어떤 근거 위에 서 있는지, 그리고 언제 다시 확인해야 하는지를 알려 주는 lightweight signal까지 남기는 운영 구조에 가깝다. 좋은 memory는 말을 많이 보관하는 것이 아니라, 다음 사람과 다음 모델이 같은 출발선에서 다시 시작할 수 있게 만드는 것이다. 그래서 이 툴킷은 chat history를 늘리는 대신 canon, provenance, revisit signal, read-order를 분명히 하는 쪽을 택한다.
 
-그래서 이 레포는 일부러 나눈다. 당장 실행되는 현재의 truth, 시간이 지나며 축적되는 knowledge, 그리고 그 knowledge가 기대고 있는 raw source를 한 문서에 뒤섞지 않는다. 현재를 설명하는 글과, 왜 그렇게 되었는지를 설명하는 글은 서로 가까워야 하지만 같은 것이어서는 안 된다고 믿기 때문이다.
+이 철학은 완전히 진공에서 나온 것이 아니다. 문제 설정 자체는 Graphiti가 강조하는 `temporal context`, `provenance`, `evolving truth`의 감각과 닿아 있고, 운영 구조는 Karpathy의 `LLM Wiki`가 보여 준 `raw/wiki/schema`, `index.md`, `log.md`, `ingest/query/lint` 패턴에서 직접적인 영감을 받았다. 다만 `runtime-memory-kit`는 graph-native memory engine을 만들려는 것이 아니라, software repo 운영에 맞게 이 감각을 file-first로 꺾은 프로젝트다. 그래서 graph query나 ontology보다 git diff, reviewability, branch-local truth, same-changeset sync를 더 앞에 둔다.
 
-또한 우리는 memory system이 지나치게 영리해지기 전에, 먼저 오래 버틸 수 있어야 한다고 믿는다. 사람이 diff로 읽을 수 있고, git으로 검토할 수 있고, 막혔을 때 손으로 고칠 수 있어야 한다. 그래서 graph-first보다 file-first를 택했다. 완벽한 자동화보다, 계속 유지할 수 있는 질서를 먼저 택한 셈이다.
+그 결과 core는 `runtime docs + runtime sync gate`에 있다. 그리고 프로젝트 성격에 따라 raw provenance가 중요하면 `raw/*`를 first-class optional lane으로 붙이고, durable reasoning이 중요하면 companion knowledge wiki를 붙이며, mixed-agent 환경이면 agent starter와 thin bridge를 함께 붙인다. 즉 이 툴킷의 핵심은 "문서를 많이 만든다"가 아니라, 어떤 종류의 사실을 어떤 레이어에서 다뤄야 하는지를 분명히 하는 operating model에 있다.
 
-처음 보는 repo에서 agent가 빈칸 앞에서 멈추지 않는 것도 중요한 원칙이다. 좋은 assistant는 모든 답을 이미 알고 있는 존재가 아니라, 먼저 가능한 frame을 제안하고, uncertainty가 높은 지점만 짧게 묻는 존재여야 한다. `bootstrap-assess`는 바로 그 믿음에서 나왔다.
+특히 이 프로젝트가 current state와 durable knowledge를 분리하는 것은 실제 차별점 중 하나다. runtime docs는 지금 이 clone과 branch에서 실제로 동작하는 truth를 맡고, companion knowledge wiki는 그 사실에 얹힌 decision, experiment, product reasoning, revisit signal을 맡는다. current state는 코드와 함께 자주 바뀌고, durable knowledge는 더 느린 주기로 축적된다. 이 둘을 같은 문서와 같은 강도로 관리하면 둘 다 흐려지기 쉽다. 무엇이 현재 사실이고 무엇이 해석인지 경계가 무너지고, shared reasoning 문서가 current runtime mirror처럼 오염되기 시작한다. 그래서 이 프로젝트는 동일한 내용을 두 곳에서 동시에 "현재 정본"처럼 관리하지 않는다. 실행 truth는 repo-local runtime docs에 남기고, 이유와 학습은 companion knowledge 쪽으로 밀어 넣는다.
 
-이 철학은 두 개의 공개된 reference에서 직접적인 영감을 받았다.
+이 분리의 핵심은 저장 위치가 아니라 신뢰 범위다. runtime docs는 "지금 동작하는 것"을, companion knowledge는 "왜 그렇게 이해하는지"와 "무엇을 다시 확인해야 하는지"를 맡는다. shared wiki가 cross-project visibility나 durable synthesis를 담는 데에는 적합할 수 있어도, 여러 checkout과 branch가 동시에 존재하는 상황에서 branch-local runtime truth의 single source가 되기는 어렵다. 그래서 `runtime-memory-kit`는 shared knowledge를 허용하되, current runtime truth는 계속 repo runtime docs가 맡게 만드는 쪽을 택한다. 이 경계가 흐려지면 위키는 더 풍부해질지 몰라도, 무엇을 지금 믿어야 하는지는 더 불분명해진다.
 
-- `getzep/graphiti`
-  - evolving facts, provenance, temporal context를 agent memory의 핵심 문제로 보는 관점
-- Andrej Karpathy의 `LLM Wiki`
-  - raw sources / wiki / schema, ingest / query / lint, `index.md` / `log.md` 운영 패턴
+이 구조는 사람과 LLM이 문맥에 진입하는 방식에도 직접 영향을 준다. `index.md`와 `log.md`는 special file로 다루고, `current_focus.md`는 짧은 dashboard entry로 둔다. runtime 쪽에서는 `flow_overview.md`, `docs/flows/runtime/index.md`, `docs/flows/runtime/current_runtime.md`가 current truth로 진입하는 기본 경로를 이루고, knowledge 쪽에서는 `index.md`와 hub page가 durable note의 읽기 순서를 잡는다. `log.md`는 ingest, query, lint, major update, 중요한 변화의 append-only timeline을 남기고, `current_focus.md`는 다음 세션이 어디서 이어받아야 하는지를 짧게 요약한다. 이 구조의 목적은 토큰을 아낀다고 약속하는 것이 아니라, giant scratchpad를 피하고 불필요한 재탐색과 잘못된 문맥 진입을 줄이는 데 있다. 즉 "문서를 더 많이 읽게 하는 구조"가 아니라 "무엇을 먼저 읽고 무엇을 나중에 읽어야 하는지"를 분명히 하는 구조다.
 
-하지만 `runtime-memory-kit`는 그 둘을 그대로 복제하지 않는다. 우리는 software repo에서 더 중요하다고 본 쪽으로 일부러 방향을 꺾었다. graph-first보다 file-first를, giant shared note보다 split memory를, tool마다 장문 정본을 복제하는 방식보다 single canon + thin bridges를, everything hard-gate보다 runtime hard-gate와 knowledge ingest/query/lint cadence를 택했다. 그리고 blank onboarding 대신, 먼저 proposed canon, knowledge root, primary flow를 세우는 쪽을 택했다.
+특히 `current_focus.md`를 짧게 유지하고, 길어지는 reasoning을 `areas/*`, `decisions/*`, `experiments/*`로 승격시키는 규칙은 이 프로젝트의 중요한 운영 감각이다. 임시 메모는 빠르게 쓰기 좋지만, 계속 길어지면 current truth, todo, reasoning, history가 한 곳에 뒤섞인다. 그러면 사람도 LLM도 무엇을 먼저 읽어야 하는지 판단하기 어려워지고, 결국 거대한 scratchpad가 사실상 정본처럼 동작하기 시작한다. `runtime-memory-kit`는 이런 상태를 anti-pattern으로 보고, 짧은 dashboard와 durable page 승격을 통해 읽기 비용과 정본 충돌을 줄이려 한다. 이것 역시 자동 지능이라기보다 운영 질서에 가깝다.
+
+구현 매체도 의도적으로 file-first를 택했다. 이 프로젝트는 graph-native memory engine이나 ontology 인프라를 먼저 세우기보다, markdown과 JSON을 git diff로 읽고 코드 리뷰에 올리고 막히면 손으로 바로 고칠 수 있는 구조를 우선한다. 그 덕분에 별도 인프라 없이도 local-first로 기존 repo에 붙일 수 있고, hook, wrapper, CI와도 직접 연결하기 쉽다. `runtime-memory-kit`가 path 기반 registry와 gate를 중심에 두는 것도 같은 이유다. 이 선택은 더 깊은 graph query와 fact-level temporal model 일부를 포기하는 대신, reviewability와 maintainability를 얻기 위한 것이다.
+
+또 이 툴킷은 unknown repo에서 agent가 빈칸 앞에서 멈추지 않게 하려 한다. `bootstrap-assess`는 top-level canon, knowledge root, starter stack, primary flow를 먼저 제안하고, 불확실하거나 override 가능성이 큰 항목만 짧게 확인하게 만든다. mixed-agent 환경에서도 같은 이유로 single canon과 thin bridges를 강조한다. `CLAUDE.md`, `AGENTS.md`, rule 파일이 모두 장문 정본으로 자라기 시작하면 코드보다 먼저 instruction drift가 나기 때문이다. 좋은 assistant는 모든 답을 이미 알고 있는 존재가 아니라, 먼저 workable한 frame을 제안하고 uncertainty가 높은 지점만 짧게 묻는 존재라는 철학이 여기에 들어 있다.
+
+운영 원칙도 선택적으로 엄격하다. `runtime-memory-kit`는 모든 knowledge를 hard gate하지 않는다. 대신 code path truth와 직접 연결되는 runtime docs에만 same-changeset discipline을 강하게 두고, `rmem gate`로 필요한 runtime 문서, 필요한 경우 episode 문서, 그리고 해당 문서의 최소 검증 상태까지 같은 변경셋에서 확인한다. 여기에 `discover`는 아직 registry에 올라오지 않은 runtime surface를 드러내고, `verify`는 구조, section, verification source, stale 상태를 점검한다. 중요한 change/finding을 더 오래 추적해야 하는 프로젝트라면 `closeout`으로 local 구현, commit, push, deploy, migration lifecycle까지 같은 durable note 안에서 이어서 남길 수도 있다. 반면 companion knowledge wiki는 `knowledge-verify`, `knowledge-lint`, search, 승격 규칙 같은 cadence로 운영한다. 이는 knowledge가 덜 중요해서가 아니라, 실제 운영에서 가장 비싼 drift가 executable truth 쪽에서 발생하기 때문이다. 모든 것을 같은 강도로 막기보다, 가장 비싼 곳에 엄격함을 집중하는 것이 이 프로젝트의 방식이다.
+
+물론 이 설계에는 trade-off가 있다. `runtime-memory-kit`는 graph-native memory가 아니고, claim-level contradiction detection이나 완전한 자동 구조화도 제공하지 않는다. 현재 `knowledge-search`는 lightweight local markdown ranking에 가깝고, `knowledge-lint` 역시 contradiction나 claim-level source validation까지 다루지는 않는다. `agent-init`도 full constitution generator가 아니라 starter scaffold에 가깝다. shared wiki를 current runtime mirror로 만들지도 않고, 모든 code change마다 모든 knowledge update를 강제하지도 않는다. 대신 이 프로젝트는 사람이 리뷰하고 수정할 수 있는 범위에서, 반복 설명, 재탐색, 정본 충돌, mixed-agent drift 같은 실제 운영 비용을 먼저 줄이려 한다.
+
+그래서 이 도구를 설명할 때는 "또 하나의 문서 시스템"이라고만 말하는 것보다, "generic wiki보다 repo operating model에 가깝다"라고 말하는 편이 더 정확하다. 이 프로젝트가 제공하려는 것은 단순한 보관함이 아니라, current truth와 durable knowledge를 분리하고, 원본 provenance를 필요할 때 붙이며, 사람이든 LLM이든 같은 entry surface와 read-order로 맥락에 진입하게 만드는 질서다. 더 많은 자동화를 약속하지는 않지만, 같은 질문을 반복하게 만드는 기억 손실과 문맥 drift를 줄이는 데에는 분명한 구조를 제공한다.
 
 정확히 무엇을 계승했고 어디서 의도적으로 달라졌는지는 아래 문서를 본다.
 
@@ -62,6 +69,77 @@
 - feature 단위 flow/entity 초안을 `scaffold`로 생성한다.
 - 변경 path 집합을 기준으로 같은 변경셋에 필요한 runtime 문서가 들어왔는지를 `gate`로 검사한다.
 - 중요한 change/finding을 experiment closeout note로 남기고 delivery lifecycle을 `closeout`으로 기록한다.
+
+## Agent-Driven Adoption
+
+- 특별한 트리거워드가 필요한 구조는 아니다. 사용자가 `runtime_memory_kit 적용해줘`, `runtime memory bootstrap 해줘`, `이 레포처럼 붙여줘`, `rmem 세팅해줘`처럼 말하면 adoption request로 해석한다.
+- adoption request를 받으면 agent는 기본값을 추론하고 실제 scaffold / bootstrap / verify까지 진행한다.
+- 사용자가 `계획만`, `설계만`, `초안만`을 명시한 경우에만 분석 단계에서 멈춘다.
+
+## Adoption Defaults
+
+- preset
+  - repo가 React + Supabase 형태로 보이면 `react-supabase`
+  - 그 외는 `generic-service`
+- agent stack
+  - Codex 계열 환경이면 `codex-first`
+  - Claude 계열 환경이면 `claude-first`
+  - 사용자가 명시한 stack이 있으면 그것을 우선한다.
+- knowledge target
+  - 외부 shared wiki signal이 명확하지 않으면 repo-local `docs/knowledge`
+  - shared wiki signal이 있으면 `rmem knowledge-path --repo-root .` 또는 명시 target 사용
+- raw source library
+  - `raw/*`는 optional이다.
+  - 사용자가 raw ingest lane까지 원하면 `--with-raw-sources` 또는 `rmem source-init --target raw`를 추가한다.
+- execution scope
+  - 사용자가 별도 제한을 두지 않으면 파일 생성, bootstrap assessment, inventory/verify 실행, 마지막 요약까지 포함한다.
+
+## Canonical Adoption CLI
+
+- 문서 기본 표기는 설치된 CLI alias인 `rmem ...` 기준이다.
+- 필요하면 같은 명령을 `python3 -m runtime_memory_kit ...`로 실행해도 된다.
+- 프로젝트 wrapper가 있으면 wrapper를 canonical entry로 써도 된다.
+
+### 기본 bootstrap 순서
+
+```bash
+rmem init --target . --preset <preset> --with-knowledge-wiki --with-agent-stack --agent-stack <stack>
+rmem bootstrap-assess --repo-root . --target <wiki-root>
+rmem discover --mode full --write-inventory
+rmem verify --mode full
+```
+
+### 선택적 보조 명령
+
+```bash
+rmem knowledge-path --repo-root .
+rmem source-init --target raw
+rmem init --list-presets
+rmem agent-init --list-stacks
+```
+
+## Recommended Agent Prompt
+
+아래 프롬프트를 쓰면 adoption 해석이 가장 덜 흔들린다.
+
+```text
+이 프로젝트에 runtime_memory_kit를 적용해줘.
+preset과 agent stack은 repo 문맥에서 추론하고,
+knowledge target은 명확한 shared wiki signal이 없으면 docs/knowledge로 잡아줘.
+canonical CLI 순서대로 init -> bootstrap-assess -> discover full -> verify full까지 실행하고,
+마지막에는 추론한 기본값, 생성된 파일, 남은 확인사항만 요약해줘.
+```
+
+## Done Criteria
+
+- `runtime-memory.config.json`과 `docs/flows/runtime/*` 기본 뼈대가 준비됐다.
+- `docs/knowledge/*` companion wiki가 생성되었거나, 명시된 external target에 같은 구조가 준비됐다.
+- agent stack entry(`AGENTS.md`, `CLAUDE.md`, `docs/agent_overview.md` 등)가 선택된 stack 기준으로 준비됐다.
+- `discover --mode full --write-inventory`와 `verify --mode full`이 실행됐다.
+- 최종 보고에는 아래가 포함된다.
+  - 추론한 preset / agent stack / knowledge target
+  - 생성 또는 갱신된 파일
+  - low-confidence question 또는 후속 확인사항
 
 ## 핵심 원칙
 
