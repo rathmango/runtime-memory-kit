@@ -1,6 +1,7 @@
 # runtime-memory-kit
 
 `runtime-memory-kit`은 코드베이스의 runtime surface를 문서화하고 drift를 점검하기 위한 설정 중심 툴킷이다.
+작업이 끝난 뒤 기록만 남기는 도구가 아니라, 작업 전에 current truth를 읽고 다음 변경 범위를 정하게 만드는 read-first operating model을 함께 제공한다.
 
 ## Philosophy
 
